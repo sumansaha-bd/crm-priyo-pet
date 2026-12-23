@@ -14,7 +14,7 @@ from . import pdf, storage
 from .config import cfg
 from .db import pool, session
 from .errors import fail
-from .routers import admin, auth, billing, care, clients, clinic, inventory, loyalty, pay, portal, reports, rx
+from .routers import admin, auth, billing, care, clients, clinic, inventory, loyalty, pay, portal, reports, rx, superadmin
 from .security import sign
 
 logging.basicConfig(level=logging.INFO)
@@ -69,7 +69,7 @@ async def integrity(_, e):
     return problem(422, "The data is not valid", "তথ্য সঠিক নয়")
 
 
-for m in (auth, clients, clinic, rx, inventory, billing, care, loyalty, portal, pay, reports, admin):
+for m in (auth, clients, clinic, rx, inventory, billing, care, loyalty, portal, pay, reports, admin, superadmin):
     app.include_router(m.r, prefix="/api")
 
 

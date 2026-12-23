@@ -132,11 +132,18 @@ def test_clinic_day(serve, database):
         assert d.execute("SELECT count(*) FROM audit_logs WHERE user_id IS NULL AND table_name='visits'").fetchone()[0] == 0
 
     # a new instance has the same data, and does not add the admin again or need the password
-    c = serve(**env)
+    # and a super admin can be added to a running clinic
+    top = {"SUPER_ADMIN_EMAIL": "s@t.co", "SUPER_ADMIN_PASSWORD": "super-pass-12"}
+    c = serve(**env, **{**top, "SUPER_ADMIN_EMAIL": "A@t.co"})  # taken: skipped, the site still runs
+    assert c.get("/api/health").status_code == 200 and c.post("/api/auth/login", json={"email": "a@t.co", "password": "super-pass-12"}).status_code == 401
+    c = serve(**env, **top)
+    assert c.post("/api/auth/login", json={"email": "s@t.co", "password": "super-pass-12"}).json()["role"] == "superadmin"
+    c = serve(**env, **{**top, "SUPER_ADMIN_EMAIL": "s2@t.co"})  # there is one already
+    assert c.post("/api/auth/login", json={"email": "s2@t.co", "password": "super-pass-12"}).status_code == 401
     f = c.get(photo["url"])
     assert f.status_code == 200 and f.content == PNG and f.headers["content-type"] == "image/png"
     assert c.get(photo["url"][:-2] + "zz").status_code == 403
-    assert len(call("GET", "/users").json()) == 2
+    assert len(call("GET", "/users").json()) == 3
 
     assert c.get("/api/cron/daily").status_code == 401
     r = c.get("/api/cron/daily", headers={"authorization": "Bearer " + SECRETS["CRON_SECRET"]})

@@ -35,13 +35,30 @@ def first_admin():
     with session() as db:
         db.run("SELECT pg_advisory_xact_lock(715002)")
         if db.val("SELECT count(*) FROM users"):
+            first_super(db)
             return []
         out = [] if "@" in email else [("ADMIN_EMAIL", "আপনার লগইন ইমেইল / your sign-in email")]
         if len(pw) < 10 or pw == DEMO:
             out.append(("ADMIN_PASSWORD", "কমপক্ষে ১০ অক্ষর, ডেমো পাসওয়ার্ড নয় / at least 10 characters, not the demo one"))
         if not out:
             db.insert("users", {"name": "Admin", "email": email, "role": "admin", "password_hash": hash_password(pw)})
+            first_super(db)
         return out
+
+
+def first_super(db):
+    """Create the super admin from SUPER_ADMIN_EMAIL and SUPER_ADMIN_PASSWORD, only while there is none.
+    A mistake here is logged and skipped: it must not take a working clinic offline."""
+    from .security import hash_password
+    email, pw = os.environ.get("SUPER_ADMIN_EMAIL", "").strip(), os.environ.get("SUPER_ADMIN_PASSWORD", "")
+    if not (email or pw) or db.val("SELECT count(*) FROM users WHERE role='superadmin'"):
+        return
+    if "@" not in email or len(pw) < 10 or pw == DEMO:
+        log.warning("super admin not created: SUPER_ADMIN_EMAIL must be an email and SUPER_ADMIN_PASSWORD at least 10 characters")
+    elif db.val("SELECT count(*) FROM users WHERE lower(email)=lower(%s) AND deleted_at IS NULL", [email]):
+        log.warning("super admin not created: SUPER_ADMIN_EMAIL already belongs to another account")
+    else:
+        db.insert("users", {"name": "Super Admin", "email": email, "role": "superadmin", "password_hash": hash_password(pw)})
 
 
 def boot():

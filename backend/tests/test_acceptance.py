@@ -317,8 +317,8 @@ def test_lockout_and_2fa(api, monkeypatch):
     import pyotp
     from fastapi.testclient import TestClient
     from app.main import app
-    api["admin"]("POST", "/users", {"name": "N", "email": "n@t.co", "role": "admin", "password": "short"}, 422)
-    uid = api["admin"]("POST", "/users", {"name": "N", "email": "n@t.co", "role": "admin", "password": "long-enough-1"})["id"]
+    api["super"]("POST", "/users", {"name": "N", "email": "n@t.co", "role": "admin", "password": "short"}, 422)
+    uid = api["super"]("POST", "/users", {"name": "N", "email": "n@t.co", "role": "admin", "password": "long-enough-1"})["id"]
     c = TestClient(app)
     go = lambda pw="long-enough-1", code="": c.post("/api/auth/login", json={"email": "N@t.co", "password": pw, "code": code})
     monkeypatch.setattr(cfg, "require_admin_2fa", True)
@@ -337,7 +337,7 @@ def test_lockout_and_2fa(api, monkeypatch):
     assert go().status_code == 429
     monkeypatch.setattr(cfg, "require_admin_2fa", False)
     # a role or password change ends the existing session
-    api["admin"]("PUT", f"/users/{uid}", {"name": "N", "email": "n@t.co", "role": "admin", "password": "long-enough-2"})
+    api["super"]("PUT", f"/users/{uid}", {"name": "N", "email": "n@t.co", "role": "admin", "password": "long-enough-2"})
     assert c.get("/api/clients").status_code == 401
 
 

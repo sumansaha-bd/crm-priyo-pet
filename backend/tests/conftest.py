@@ -26,7 +26,7 @@ def database():
     migrate()
     h = hash_password(PW)
     with session() as db:
-        for n, r, rate in [("admin", "admin", 0), ("manager", "manager", 0), ("reception", "reception", 0), ("doctor", "doctor", 30), ("doctor2", "doctor", 20)]:
+        for n, r, rate in [("super", "superadmin", 0), ("admin", "admin", 0), ("manager", "manager", 0), ("reception", "reception", 0), ("doctor", "doctor", 30), ("doctor2", "doctor", 20)]:
             db.insert("users", {"name": n, "email": f"{n}@t.co", "role": r, "password_hash": h, "commission_rate": rate, "registration_no": "BVC-1"})
     yield
     pool.close()
@@ -49,7 +49,7 @@ class Api:
 
 @pytest.fixture(scope="session")
 def api(database):
-    return {w: Api(w) for w in ("admin", "manager", "reception", "doctor", "doctor2")}
+    return {w: Api(w) for w in ("super", "admin", "manager", "reception", "doctor", "doctor2")}
 
 
 _n = iter(range(10_000_000, 99_999_999))

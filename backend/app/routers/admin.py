@@ -99,7 +99,7 @@ async def sms_inbound(req: Request, token: str = ""):
 class UserIn(In):
     name: Req
     email: Email
-    role: Literal["doctor", "reception", "manager", "admin"]
+    role: Literal["doctor", "reception", "manager", "admin", "superadmin"]
     phone: Text = None
     registration_no: Text = None
     commission_rate: Num = Field(Decimal(0), le=100)
@@ -112,6 +112,14 @@ class UserIn(In):
 USER_COLS = "id, name, email, role, phone, registration_no, commission_rate, branch_id, is_active, totp_enabled, created_at"
 
 
+TOP = ("admin", "superadmin")
+
+
+def only_super(c, *roles):
+    if set(roles) & set(TOP) and c.user["role"] != "superadmin":
+        fail(403, "Only the super admin can manage admin accounts", "অ্যাডমিন অ্যাকাউন্ট শুধু সুপার অ্যাডমিন বদলাতে পারেন")
+
+
 @r.get("/users", tags=["users"])
 def users(c: Ctx = need("user.manage")):
     return c.db.all(f"SELECT {USER_COLS} FROM users WHERE deleted_at IS NULL ORDER BY is_active DESC, name")
@@ -119,6 +127,7 @@ def users(c: Ctx = need("user.manage")):
 
 @r.post("/users", tags=["users"])
 def add_user(b: UserIn, c: Ctx = need("user.manage")):
+    only_super(c, b.role)
     strong(b.password or "")
     if b.branch_id:
         c.db.get("branches", b.branch_id)
@@ -132,7 +141,9 @@ def add_user(b: UserIn, c: Ctx = need("user.manage")):
 @r.put("/users/{id}", tags=["users"])
 def edit_user(id: int, b: UserIn, c: Ctx = need("user.manage")):
     old = c.db.get("users", id, lock=True)
-    if id == c.user["id"] and (b.role != "admin" or not b.is_active):
+    if id != c.user["id"]:
+        only_super(c, old["role"], b.role)
+    elif b.role != old["role"] or not b.is_active:
         fail(409, "You cannot remove your own admin access", "নিজের অ্যাডমিন অ্যাক্সেস সরানো যাবে না")
     if b.branch_id:
         c.db.get("branches", b.branch_id)

@@ -25,6 +25,7 @@ FastAPI · PostgreSQL · Redis/Celery · WeasyPrint · React + Tailwind
    | `CRON_SECRET` | কমপক্ষে ১৬ অক্ষরের এলোমেলো লেখা |
    | `ADMIN_EMAIL` | আপনার লগইন ইমেইল |
    | `ADMIN_PASSWORD` | কমপক্ষে ১০ অক্ষর (ডেমো পাসওয়ার্ড চলবে না) |
+   | `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` | ঐচ্ছিক: সুপার অ্যাডমিনের লগইন; আগে থেকে কোনো সুপার অ্যাডমিন না থাকলে তৈরি হয় |
 
 4. **Deployments → Redeploy**। কিছু বাদ পড়লে সাইট নিজেই বলে দেবে কোনটি, আর `SECRET_KEY` ও `CRON_SECRET`-এর জন্য তৈরি মান দেখাবে।
 5. লগইন করে ২-ধাপ যাচাই চালু করুন। এরপর `ADMIN_PASSWORD` মুছে দিতে পারেন; সেটি শুধু প্রথম অ্যাডমিন বানাতে লাগে। `SECRET_KEY` আর বদলাবেন না, বদলালে সবাই লগআউট হবে।
@@ -69,6 +70,12 @@ docker compose up -d --build --wait
 
 ```bash
 docker compose exec api python -m app.seed admin you@example.com "আপনার নাম"
+```
+
+সুপার অ্যাডমিন (`/super` প্যানেল; অ্যাডমিনদের অ্যাকাউন্ট শুধু তিনিই তৈরি বা বদল করতে পারেন):
+
+```bash
+docker compose exec api python -m app.seed superadmin owner@example.com "মালিকের নাম"
 ```
 
 `https://DOMAIN` খুলে লগইন করুন। অ্যাডমিনকে প্রথমেই ২-ধাপ যাচাই চালু করতে হবে। এরপর:
@@ -186,5 +193,6 @@ API docs: `/api/docs` on a running server, or `docs/openapi.json`. Schema: `back
 - Membership prices are worked out only on the server (`price_up`), for the preview and the invoice alike. A membership works once its invoice is fully paid.
 - An online payment is recorded only after a server-to-server check, once, under the invoice lock. The browser's return address proves nothing.
 - Client sign-ins use a different key from staff sessions, so neither works in place of the other.
+- Only a super admin can create or change admin accounts (`only_super` in `routers/admin.py`); a super admin passes every check in `can()`.
 - Managers can see invoices but not create them; doctors cannot see invoices or purchase prices. Change `PERMS` to alter this.
 - The allergy check matches words in the allergy note against brand and generic names. It is an aid; it does not know every drug class.

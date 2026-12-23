@@ -415,7 +415,7 @@ def test_new_tables_are_audited(api):
     with session() as db:
         have = {x["relname"] for x in db.all("SELECT c.relname FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid WHERE t.tgname='t_audit'")}
         tables = {x["tablename"] for x in db.all("SELECT tablename FROM pg_tables WHERE schemaname='public'")}
-    assert tables - have == {"audit_logs", "schema_migrations", "files", "portal_codes"}
+    assert tables - have == {"audit_logs", "schema_migrations", "sign_ins", "files", "portal_codes"}
 
 
 def test_whatsapp_code_request(monkeypatch):

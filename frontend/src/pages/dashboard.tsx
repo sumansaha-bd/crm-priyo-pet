@@ -3,7 +3,7 @@ import { TrendChart } from '../charts'
 import { day, money, qty, time, useApi, useApp, useLabel } from '../lib'
 import { Badge, Card, Empty, Loading, Page } from '../ui'
 
-const Stat = ({ label, value, sub }: any) => <div className="rounded-xl border border-line bg-white px-4 py-3"><div className="text-sm font-semibold text-mute">{label}</div><div className="text-2xl font-bold">{value}</div>{sub && <div className="text-sm text-mute">{sub}</div>}</div>
+export const Stat = ({ label, value, sub }: any) => <div className="rounded-xl border border-line bg-white px-4 py-3"><div className="text-sm font-semibold text-mute">{label}</div><div className="text-2xl font-bold">{value}</div>{sub && <div className="text-sm text-mute">{sub}</div>}</div>
 
 export default function Dashboard() {
   const { t, can } = useApp(), l = useLabel()

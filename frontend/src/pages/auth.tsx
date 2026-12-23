@@ -1,12 +1,13 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { api, useAction, useApp } from '../lib'
 import { Btn, Card, Field, Input, Page, useForm } from '../ui'
 
 export function Login() {
   const { t, lang, setLang, setUser } = useApp()
-  const { busy, run } = useAction(), f = useForm({ email: '', password: '', code: '' })
+  const { busy, run } = useAction(), f = useForm({ email: '', password: '', code: '' }), nav = useNavigate()
   const [need, setNeed] = useState(false)
-  return <main className="grid min-h-dvh place-items-center bg-brand-dark p-4"><form className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-7" onSubmit={e => { e.preventDefault(); run(async () => { const r = await api('/auth/login', 'POST', f.v); if (r.need_code) setNeed(true); else setUser(r) }) }}>
+  return <main className="grid min-h-dvh place-items-center bg-brand-dark p-4"><form className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-7" onSubmit={e => { e.preventDefault(); run(async () => { const r = await api('/auth/login', 'POST', f.v); if (r.need_code) setNeed(true); else { setUser(r); if (r.role === 'superadmin') nav('/super') } }) }}>
     <div className="flex items-center gap-3"><img src="/icon.svg" alt="" className="size-12" /><h1 className="text-lg leading-snug font-bold">{t('Priyo Pet & Vet Care', 'প্রিয় পেট অ্যান্ড ভেট কেয়ার')}</h1></div>
     {!need ? <><Field label={t('Email', 'ইমেইল')}><Input type="email" autoComplete="username" required autoFocus {...f.bind('email')} /></Field><Field label={t('Password', 'পাসওয়ার্ড')}><Input type="password" autoComplete="current-password" required {...f.bind('password')} /></Field></>
       : <Field label={t('6-digit code', '৬ সংখ্যার কোড')} hint={t('From your authenticator app', 'আপনার অথেনটিকেটর অ্যাপ থেকে')}><Input inputMode="numeric" autoComplete="one-time-code" required autoFocus {...f.bind('code')} /></Field>}

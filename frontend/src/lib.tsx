@@ -98,7 +98,7 @@ export const L: Record<string, [string, string]> = {
   unpaid: ['Unpaid', 'অপরিশোধিত'], partial: ['Part paid', 'আংশিক'], paid: ['Paid', 'পরিশোধিত'], returned: ['Returned', 'ফেরত'],
   cash: ['Cash', 'নগদ'], bkash: ['bKash', 'bKash'], nagad: ['Nagad', 'Nagad'], card: ['Card', 'কার্ড'],
   purchase: ['Purchase', 'ক্রয়'], sale: ['Sale', 'বিক্রি'], return: ['Return', 'ফেরত'], damage: ['Damage', 'নষ্ট'], adjustment: ['Adjustment', 'সমন্বয়'],
-  doctor: ['Doctor', 'ডাক্তার'], reception: ['Reception', 'রিসেপশন'], manager: ['Manager', 'ম্যানেজার'], admin: ['Admin', 'অ্যাডমিন'],
+  doctor: ['Doctor', 'ডাক্তার'], reception: ['Reception', 'রিসেপশন'], manager: ['Manager', 'ম্যানেজার'], admin: ['Admin', 'অ্যাডমিন'], superadmin: ['Super admin', 'সুপার অ্যাডমিন'],
   queued: ['Queued', 'অপেক্ষায়'], sending: ['Sending', 'যাচ্ছে'], sent: ['Sent', 'পাঠানো'], delivered: ['Delivered', 'পৌঁছেছে'], read: ['Read', 'পড়া হয়েছে'], failed: ['Failed', 'ব্যর্থ'], simulated: ['Test only', 'শুধু পরীক্ষা'], blocked: ['Blocked', 'আটকানো'],
   transfer: ['Branch transfer', 'শাখা বদল'], points: ['Points', 'পয়েন্ট'], online: ['Online', 'অনলাইন'], sslcommerz: ['Card or mobile banking (SSLCommerz)', 'কার্ড বা মোবাইল ব্যাংকিং (SSLCommerz)'],
   grooming: ['Grooming', 'গ্রুমিং'], boarding: ['Boarding', 'বোর্ডিং'], reserved: ['Reserved', 'রিজার্ভ'], checked_in: ['Staying', 'আছে'], checked_out: ['Left', 'চলে গেছে'],

@@ -1,7 +1,7 @@
 import { lazy, StrictMode, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { BarChart3, Bed, Boxes, Building2, Globe, Scissors, Star, CalendarDays, FileText, History, Home, LogOut, Menu, MessageSquare, Settings as Cog, Syringe, Users as People, UserCog, Wallet } from 'lucide-react'
+import { BarChart3, Bed, Boxes, Building2, Globe, Scissors, ShieldCheck, Star, CalendarDays, FileText, History, Home, LogOut, Menu, MessageSquare, Settings as Cog, Syringe, Users as People, UserCog, Wallet } from 'lucide-react'
 import './index.css'
 import { api, AppProvider, useApp, useLabel } from './lib'
 import { ClientLookup, Select } from './ui'
@@ -16,6 +16,7 @@ import { Inventory, ProductPage } from './pages/inventory'
 import { Boarding, Grooming } from './pages/care'
 import { Bookings } from './pages/bookings'
 import { Loyalty } from './pages/loyalty'
+import SuperPanel from './pages/super'
 import { Audit, Branches, Messages, Reports, SettingsPage, Users } from './pages/admin'
 
 const Portal = lazy(() => import('./pages/portal'))
@@ -25,7 +26,7 @@ function BranchPicker() {
   const { t, lang, clinic, user } = useApp(), { pathname } = useLocation()
   if (!clinic || clinic.branches.length < 2) return null
   const name = (b: any) => lang === 'bn' && b.name_bn || b.name, mine = clinic.branches.find((b: any) => b.id === clinic.branch_id)
-  if (!['manager', 'admin'].includes(user!.role)) return <span className="ml-auto hidden font-semibold sm:block">{mine && name(mine)}</span>
+  if (!['manager', 'admin', 'superadmin'].includes(user!.role)) return <span className="ml-auto hidden font-semibold sm:block">{mine && name(mine)}</span>
   const wide = ['/', '/reports'].includes(pathname), all = wide && document.cookie.includes('priyo_branch=all')
   return <div className="ml-auto"><Select aria-label={t('Branch', 'শাখা')} className="!w-auto max-w-40" value={all ? 'all' : clinic.branch_id} onChange={e => { document.cookie = `priyo_branch=${e.target.value}; path=/; max-age=31536000; samesite=lax`; location.reload() }} opts={[...(wide ? [['all', t('All branches', 'সব শাখা')] as [string, string]] : []), ...clinic.branches.map((b: any) => [b.id, name(b)] as [number, string])]} /></div>
 }
@@ -38,7 +39,7 @@ function Shell() {
   if (!user) return <Login />
   if (user.must_enroll_2fa) return <main className="mx-auto max-w-xl p-5"><Account /></main>
   const items: [string, string, any, boolean][] = [
-    ['/', t('Dashboard', 'ড্যাশবোর্ড'), Home, true], ['/calendar', t('Appointments', 'অ্যাপয়েন্টমেন্ট'), CalendarDays, true], ['/clients', t('Clients & pets', 'ক্লায়েন্ট ও পেট'), People, true], ['/trackers', t('Vaccines & deworming', 'টিকা ও কৃমিনাশক'), Syringe, true],
+    ['/super', t('Super admin', 'সুপার অ্যাডমিন'), ShieldCheck, can('super.manage')], ['/', t('Dashboard', 'ড্যাশবোর্ড'), Home, true], ['/calendar', t('Appointments', 'অ্যাপয়েন্টমেন্ট'), CalendarDays, true], ['/clients', t('Clients & pets', 'ক্লায়েন্ট ও পেট'), People, true], ['/trackers', t('Vaccines & deworming', 'টিকা ও কৃমিনাশক'), Syringe, true],
     ['/bookings', t('Online bookings', 'অনলাইন বুকিং'), Globe, true], ['/grooming', t('Grooming', 'গ্রুমিং'), Scissors, true], ['/boarding', t('Boarding', 'বোর্ডিং'), Bed, true], ['/loyalty', t('Points & membership', 'পয়েন্ট ও মেম্বারশিপ'), Star, can('invoice.read')],
     ['/invoices', t('Invoices', 'ইনভয়েস'), FileText, can('invoice.read')], ['/cash', t('Cash closing', 'ক্যাশ ক্লোজিং'), Wallet, can('cash.read')], ['/inventory', t('Inventory', 'ইনভেন্টরি'), Boxes, true], ['/messages', t('Messages', 'মেসেজ'), MessageSquare, can('message.send')],
     ['/reports', t('Reports', 'রিপোর্ট'), BarChart3, can('report.read')], ['/users', t('Users', 'ইউজার'), UserCog, can('user.manage')], ['/branches', t('Branches', 'শাখা'), Building2, can('branch.manage')], ['/audit', t('Audit log', 'অডিট লগ'), History, can('audit.read')], ['/settings', t('Settings', 'সেটিংস'), Cog, can('settings.write')]]
@@ -62,7 +63,7 @@ function Shell() {
       <Route path="/invoices" element={<Invoices />} /><Route path="/invoices/new" element={<NewInvoice />} /><Route path="/invoices/:id" element={<InvoicePage />} /><Route path="/cash" element={<Cash />} />
       <Route path="/inventory" element={<Inventory />} /><Route path="/inventory/:id" element={<ProductPage />} /><Route path="/messages" element={<Messages />} /><Route path="/reports" element={<Reports />} />
       <Route path="/bookings" element={<Bookings />} /><Route path="/grooming" element={<Grooming />} /><Route path="/boarding" element={<Boarding />} /><Route path="/loyalty" element={<Loyalty />} /><Route path="/online-payments" element={<OnlinePayments />} /><Route path="/branches" element={<Branches />} />
-      <Route path="/users" element={<Users />} /><Route path="/audit" element={<Audit />} /><Route path="/settings" element={<SettingsPage />} /><Route path="/account" element={<Account />} /><Route path="*" element={<Navigate to="/" replace />} />
+      {can('super.manage') && <Route path="/super" element={<SuperPanel />} />}<Route path="/users" element={<Users />} /><Route path="/audit" element={<Audit />} /><Route path="/settings" element={<SettingsPage />} /><Route path="/account" element={<Account />} /><Route path="*" element={<Navigate to="/" replace />} />
     </Routes></main></div>
 }
 const isPortal = /^\/portal(\/|$)/.test(location.pathname)

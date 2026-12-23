@@ -19,7 +19,8 @@ _ph = PasswordHasher()
 DUMMY_HASH = _ph.hash("not-a-real-password")
 
 ALL = {"doctor", "reception", "manager", "admin"}
-# The whole access policy lives here. The server checks it on every request.
+ROLES = ["reception", "doctor", "manager", "admin", "superadmin"]
+# The whole access policy lives here. The server checks it on every request. A super admin may do everything.
 PERMS = {
     "client.read": ALL,
     "client.write": {"reception", "manager", "admin"},
@@ -45,11 +46,12 @@ PERMS = {
     "user.manage": {"admin"},
     "settings.write": {"admin"},
     "audit.read": {"admin"},
+    "super.manage": set(),
 }
 
 
 def can(user, perm):
-    return user["role"] in PERMS[perm]
+    return user["role"] == "superadmin" or user["role"] in PERMS[perm]
 
 
 def hash_password(p):
@@ -78,7 +80,7 @@ def choose_branch(db, u, request):
     ids = [r["id"] for r in rows]
     b = u["branch_id"] if u["branch_id"] in ids else ids[0]
     pick = request.cookies.get(BRANCH_COOKIE, "")
-    if u["role"] in ("manager", "admin"):
+    if u["role"] in ("manager", "admin", "superadmin"):
         if pick == "all" and request.url.path.startswith(("/api/dashboard", "/api/reports/")):
             return None
         if pick.isascii() and pick.isdigit() and int(pick) in ids:
@@ -87,7 +89,7 @@ def choose_branch(db, u, request):
 
 
 def needs_enroll(user):
-    return user["role"] == "admin" and cfg.require_admin_2fa and not user["totp_enabled"]
+    return user["role"] in ("admin", "superadmin") and cfg.require_admin_2fa and not user["totp_enabled"]
 
 
 def authenticate(db, request: Request):

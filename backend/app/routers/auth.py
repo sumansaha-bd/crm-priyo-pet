@@ -87,6 +87,9 @@ def login(b: Login, req: Request, res: Response):
             err = (401, "Wrong email, password or code", "ইমেইল, পাসওয়ার্ড বা কোড ভুল", {})
         else:
             db.run("UPDATE users SET failed_logins=0, locked_until=NULL WHERE id=%s", [u["id"]])
+        if u and not locked:  # attempts on a locked account are not logged, so nobody can flood the history
+            db.run("INSERT INTO sign_ins(user_id, ok, ip, device) VALUES (%s,%s,%s,%s)",
+                   [u["id"], not err, req.client.host if req.client else None, req.headers.get("user-agent", "")[:300]])
     if err:
         fail(*err[:3])
     set_cookie(res, u)

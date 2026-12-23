@@ -1,4 +1,5 @@
 """python -m app.seed admin <email> <name>   create the first admin (asks for a password)
+   python -m app.seed superadmin <email> <name>   create a super admin, who manages the admins
    python -m app.seed demo                   sample data for training; refuses to run on a non-empty database"""
 import getpass
 import os
@@ -12,12 +13,12 @@ from .security import hash_password
 DEMO_PASSWORD = "PriyoDemo#2026"
 
 
-def admin(email, name):
+def admin(email, name, role="admin"):
     pw = os.environ.get("ADMIN_PASSWORD") or getpass.getpass("Password (10+ characters): ")
     if len(pw) < 10:
         sys.exit("Password too short")
     with session() as db:
-        print("created user", db.insert("users", {"name": name, "email": email, "role": "admin", "password_hash": hash_password(pw)})["id"])
+        print("created user", db.insert("users", {"name": name, "email": email, "role": role, "password_hash": hash_password(pw)})["id"])
 
 
 def demo():
@@ -30,7 +31,7 @@ def demo():
             sys.exit("Database is not empty; demo data not added")
         h = hash_password(DEMO_PASSWORD)
         u = {k: db.insert("users", {"name": n, "email": f"{k}@demo.local", "role": r, "password_hash": h, "registration_no": reg, "commission_rate": c}) for k, n, r, reg, c in [
-            ("admin", "Demo Admin", "admin", None, 0), ("manager", "Demo Manager", "manager", None, 0), ("reception", "Demo Reception", "reception", None, 0),
+            ("super", "Demo Super Admin", "superadmin", None, 0), ("admin", "Demo Admin", "admin", None, 0), ("manager", "Demo Manager", "manager", None, 0), ("reception", "Demo Reception", "reception", None, 0),
             ("doctor", "Farhana Rahman", "doctor", "BVC-0000-1", 30), ("doctor2", "Tanvir Hasan", "doctor", "BVC-0000-2", 25)]}
         db.set_user(u["admin"]["id"])
         for k, v in {"clinic_address": "ঢাকা, বাংলাদেশ", "clinic_phone": "01700000000", "manager_email": "manager@demo.local"}.items():
@@ -101,7 +102,7 @@ def demo():
                 db.run("UPDATE invoices SET invoice_date=current_date-%s::int WHERE id=%s", [back, x["id"]])
                 db.run("UPDATE payments SET paid_at=now()-make_interval(days=>%s) WHERE invoice_id=%s", [back, x["id"]])
         phase2(db, P, pets, today, rnd)
-    print(f"Demo users: admin, manager, reception, doctor, doctor2 @demo.local  password: {DEMO_PASSWORD}")
+    print(f"Demo users: super, admin, manager, reception, doctor, doctor2 @demo.local  password: {DEMO_PASSWORD}")
 
 
 def phase2(db, P, pets, today, rnd):
@@ -142,7 +143,7 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["demo"]:
         demo()
-    elif a[:1] == ["admin"] and len(a) == 3:
-        admin(a[1], a[2])
+    elif a[:1] in (["admin"], ["superadmin"]) and len(a) == 3:
+        admin(a[1], a[2], a[0])
     else:
         sys.exit(__doc__)
