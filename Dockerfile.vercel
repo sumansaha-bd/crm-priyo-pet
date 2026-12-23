@@ -1,0 +1,21 @@
+# Used by Vercel only; docker-compose.yml uses Dockerfile. One process serves the API and the website.
+FROM node:22-slim AS web
+WORKDIR /web
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+FROM python:3.13-slim-trixie
+# PostgreSQL 18 client: hosted databases are newer than Debian's version 17, and pg_dump must not be older than the server.
+RUN apt-get update && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 postgresql-common ca-certificates \
+ && /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y && apt-get install -y --no-install-recommends postgresql-client-18 \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /srv/backend
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY backend/ ./
+COPY --from=web /web/dist /srv/frontend/dist
+ENV HOSTED=true BACKUP_DIR=/tmp/backups PYTHONUNBUFFERED=1
+# Vercel sends traffic to port 80. It keeps running as root because only root may be allowed to open that port.
+CMD ["sh", "-c", "exec uvicorn app.hosted:app --host 0.0.0.0 --port ${PORT:-80} --proxy-headers --forwarded-allow-ips='*'"]

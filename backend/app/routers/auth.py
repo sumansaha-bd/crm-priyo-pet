@@ -12,7 +12,7 @@ from ..util import In, Req
 
 r = APIRouter(prefix="/auth", tags=["auth"])
 MAX_FAILS, LOCK_MIN, IP_LIMIT = 5, 15, 30
-_redis = redis.Redis.from_url(cfg.redis_url, socket_connect_timeout=1, socket_timeout=1)
+_redis = None if cfg.hosted else redis.Redis.from_url(cfg.redis_url, socket_connect_timeout=1, socket_timeout=1)
 
 
 class Login(In):
@@ -32,6 +32,8 @@ class ChangePw(In):
 
 def ip_blocked(ip):
     """Per-address limit on top of the per-account lock. If Redis is down the account lock still applies."""
+    if not _redis:
+        return False
     try:
         k = f"login:{ip}:{int(time.time() // 900)}"
         n = _redis.incr(k)

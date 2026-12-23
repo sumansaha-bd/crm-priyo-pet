@@ -3611,6 +3611,26 @@
     }
    }
   },
+  "/api/cron/daily": {
+   "get": {
+    "tags": [
+     "system"
+    ],
+    "summary": "Cron Daily",
+    "description": "Called once a day by the host's scheduler, in place of the Celery worker.",
+    "operationId": "cron_daily_api_cron_daily_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
   "/verify/{kind}/{h}": {
    "get": {
     "tags": [

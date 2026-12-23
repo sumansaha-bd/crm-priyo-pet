@@ -1,10 +1,11 @@
+import hmac
 import logging
 import mimetypes
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from psycopg import errors as pgerr
@@ -81,14 +82,35 @@ def health():
 
 @app.get("/api/files/{key:path}", tags=["system"])
 def file(key: str, exp: int, sig: str):
-    import hmac
     if exp < time.time() or not hmac.compare_digest(sig.encode(), sign("file", key, exp).encode()):
         fail(403, "This link has expired", "লিংকের মেয়াদ শেষ")
     p = Path(cfg.storage_dir) / key
-    if not p.is_file():
+    try:
+        data = storage.read(key)
+    except FileNotFoundError:
         fail(404, "File not found", "ফাইল পাওয়া যায়নি")
-    return FileResponse(p, media_type=storage.TYPES.get(p.suffix[1:], "application/octet-stream"),
+    return Response(data, media_type=storage.TYPES.get(p.suffix[1:], "application/octet-stream"),
                         headers={"Cache-Control": "private, max-age=300", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox"} if p.suffix != ".pdf" else {"Cache-Control": "private, max-age=300"})
+
+
+@app.get("/api/cron/daily", tags=["system"])
+def cron_daily(req: Request):
+    """Called once a day by the host's scheduler, in place of the Celery worker."""
+    if not cfg.cron_secret or not hmac.compare_digest(req.headers.get("authorization", "").encode(), f"Bearer {cfg.cron_secret}".encode()):
+        fail(401, "Not allowed", "অনুমতি নেই")
+    from . import tasks
+    jobs = {"unsent": tasks.sweep, "reminders": tasks.send_reminders, "stock": tasks.email_stock_alerts}
+    if cfg.backup_s3_bucket:
+        jobs["backup"] = tasks.backup
+    done = {}
+    for name, job in jobs.items():  # one failure must not stop the others
+        try:
+            job()
+            done[name] = True
+        except Exception:
+            logging.exception("daily job %s failed", name)
+            done[name] = False
+    return JSONResponse(done, 200 if all(done.values()) else 500)
 
 
 @app.get("/verify/{kind}/{h}", response_class=HTMLResponse, tags=["system"])

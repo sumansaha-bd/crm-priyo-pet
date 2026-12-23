@@ -7,8 +7,11 @@ from psycopg_pool import ConnectionPool
 
 from .config import cfg
 
-pool = ConnectionPool(cfg.database_url, min_size=1, max_size=15, open=False,
-                      kwargs={"row_factory": dict_row, "options": "-c timezone=Asia/Dhaka"})
+# A serverless instance may be paused between requests, so it keeps no idle connections and tests one before use.
+# Prepared statements are off there because a transaction pooler moves each transaction to another connection.
+pool = ConnectionPool(cfg.database_url, min_size=0 if cfg.hosted else 1, max_size=15, open=False, max_idle=60 if cfg.hosted else 600,
+                      check=ConnectionPool.check_connection if cfg.hosted else None,
+                      kwargs={"row_factory": dict_row, **({"prepare_threshold": None} if cfg.hosted else {})})
 
 
 class DB:

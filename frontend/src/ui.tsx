@@ -89,7 +89,18 @@ export function useForm<T extends Record<string, any>>(init: T) {
   const [v, set] = useState<T>(init)
   return { v, set, up: (d: Partial<T>) => set(o => ({ ...o, ...d })), bind: (k: keyof T & string) => ({ name: k, value: v[k] ?? '', onChange: (e: any) => { const x = e.target.value; set(o => ({ ...o, [k]: x })) } }), check: (k: keyof T & string) => ({ name: k, checked: !!v[k], onChange: (e: any) => { const x = e.target.checked; set(o => ({ ...o, [k]: x })) } }) }
 }
-export const upload = (path: string, file: File, extra: Record<string, string> = {}) => { const f = new FormData(); f.append('file', file); Object.entries(extra).forEach(([k, x]) => f.append(k, x)); return api(path, 'POST', f) }
+const send = (path: string, file: Blob, name: string, extra: Record<string, string>) => { const f = new FormData(); f.append('file', file, name); Object.entries(extra).forEach(([k, x]) => f.append(k, x)); return api(path, 'POST', f) }
+/** Hosts limit the request size (Vercel: 4.5 MB), so a photo that is refused as too large is made smaller and sent again. */
+export const upload = async (path: string, file: File, extra: Record<string, string> = {}) => {
+  try { return await send(path, file, file.name, extra) } catch (e: any) {
+    if (e.status !== 413 || !file.type.startsWith('image/')) throw e
+    const img = await createImageBitmap(file), k = Math.min(1, 2400 / Math.max(img.width, img.height)), c = document.createElement('canvas')
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
+    const small = await new Promise<Blob | null>(r => c.toBlob(r, 'image/jpeg', .85))
+    if (!small) throw e
+    return send(path, small, file.name.replace(/\.\w+$/, '') + '.jpg', extra)
+  }
+}
 export const openPdf = (path: string) => window.open('/api' + path, '_blank', 'noopener')
 export function Tabs({ tabs, value, onChange }: { tabs: [string, string][]; value: string; onChange: (v: string) => void }) {
   return <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-line">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={k === value} onClick={() => onChange(k)} className={`-mb-px border-b-[3px] px-3 py-2 font-semibold whitespace-nowrap ${k === value ? 'border-brand text-brand' : 'border-transparent text-mute hover:text-ink'}`}>{l}</button>)}</div>

@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from .config import cfg
+from .db import session
 from .errors import fail
 from .security import sign
 
@@ -40,6 +41,9 @@ def save(upload, folder, allow_pdf=False):
     key = f"{folder}/{uuid.uuid4().hex}.{ext}"
     if cfg.s3_bucket:
         _s3().put_object(Bucket=cfg.s3_bucket, Key=key, Body=data, ContentType=TYPES[ext])
+    elif cfg.files_in_db:
+        with session() as db:
+            db.run("INSERT INTO files(key, data) VALUES (%s, %s)", [key, data])
     else:
         p = Path(cfg.storage_dir) / key
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -50,6 +54,12 @@ def save(upload, folder, allow_pdf=False):
 def read(key):
     if cfg.s3_bucket:
         return _s3().get_object(Bucket=cfg.s3_bucket, Key=key)["Body"].read()
+    if cfg.files_in_db:
+        with session() as db:
+            data = db.val("SELECT data FROM files WHERE key=%s", [key])
+        if data is None:
+            raise FileNotFoundError(key)
+        return data
     return (Path(cfg.storage_dir) / key).read_bytes()
 
 

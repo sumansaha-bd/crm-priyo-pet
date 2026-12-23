@@ -7,6 +7,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # The clinic's clock, whatever the server is set to.
 os.environ["TZ"] = "Asia/Dhaka"
 time.tzset()
+# libpq sends this when it connects. Unlike "options", connection poolers accept it.
+os.environ["PGTZ"] = "Asia/Dhaka"
 
 BASE = Path(__file__).resolve().parent.parent
 
@@ -15,10 +17,14 @@ class Config(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     env: str = "production"
+    hosted: bool = False  # serverless host: no permanent disk, no Redis, no background worker
     database_url: str = "postgresql://priyo:priyo@localhost:5432/priyo"
+    database_url_unpooled: str = ""  # direct connection for migrations and backups, when database_url goes through a pooler
     redis_url: str = "redis://localhost:6379/0"
     secret_key: str = ""
     base_url: str = "http://localhost:8000"
+    vercel_project_production_url: str = ""
+    cron_secret: str = ""
     session_hours: int = 12
     require_admin_2fa: bool = True
 
@@ -60,11 +66,23 @@ class Config(BaseSettings):
     static_dir: str = str(BASE.parent / "frontend" / "dist")
 
     @property
+    def direct_url(self):
+        return self.database_url_unpooled or self.database_url
+
+    @property
+    def files_in_db(self):
+        return self.hosted and not self.s3_bucket
+
+    @property
     def dev(self):
         return self.env != "production"
 
 
 cfg = Config()
+if cfg.hosted:
+    cfg.tasks_inline = True
+    if "base_url" not in cfg.model_fields_set and cfg.vercel_project_production_url:
+        cfg.base_url = "https://" + cfg.vercel_project_production_url
 if not cfg.secret_key:
     if not cfg.dev:
         raise RuntimeError("SECRET_KEY must be set in production")

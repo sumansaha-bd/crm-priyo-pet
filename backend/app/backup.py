@@ -22,7 +22,7 @@ def create():
     d.mkdir(parents=True, exist_ok=True)
     f = d / f"priyo-{datetime.now():%Y%m%d-%H%M%S}.dump"
     tmp = f.with_suffix(".part")
-    subprocess.run(["pg_dump", "--format=custom", "--no-owner", f"--file={tmp}", cfg.database_url], check=True)
+    subprocess.run(["pg_dump", "--format=custom", "--no-owner", f"--file={tmp}", cfg.direct_url], check=True)
     os.chmod(tmp, 0o600)
     tmp.rename(f)
     cutoff = datetime.now(timezone.utc) - timedelta(days=cfg.backup_keep_days)
@@ -42,8 +42,8 @@ def create():
 
 def copy_files(s3):
     """Photos and lab reports kept on this server's disk. Names are unique and never rewritten, so only new ones are sent."""
-    if cfg.s3_bucket:
-        return 0  # already in cloud storage
+    if cfg.s3_bucket or cfg.files_in_db:
+        return 0  # already in cloud storage, or part of the database backup
     have = {o["Key"] for page in s3.get_paginator("list_objects_v2").paginate(Bucket=cfg.backup_s3_bucket, Prefix="files/") for o in page.get("Contents", [])}
     root, n = Path(cfg.storage_dir), 0
     for p in root.rglob("*"):
@@ -60,8 +60,8 @@ def verify(path=None):
     if not f:
         raise RuntimeError("no backup found")
     name = f"priyo_restore_test_{os.getpid()}"
-    url = urlunsplit(urlsplit(cfg.database_url)._replace(path="/" + name))
-    with psycopg.connect(cfg.database_url, autocommit=True) as c:
+    url = urlunsplit(urlsplit(cfg.direct_url)._replace(path="/" + name))
+    with psycopg.connect(cfg.direct_url, autocommit=True) as c:
         c.execute(f"CREATE DATABASE {name}")
         try:
             subprocess.run(["pg_restore", "--no-owner", "--exit-on-error", f"--dbname={url}", str(f)], check=True)

@@ -13,7 +13,7 @@ export async function api(path: string, method = 'GET', body?: any): Promise<any
   const data = await r.json().catch(() => null)
   if (!r.ok) {
     if (r.status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new Event('signed-out'))
-    throw new ApiError(r.status, data?.detail ?? { en: `Server error (${r.status})`, bn: `সার্ভার সমস্যা (${r.status})` })
+    throw new ApiError(r.status, data?.detail ?? (r.status === 413 ? { en: 'The file is too large. Choose one under 4 MB', bn: 'ফাইলটি বেশি বড়। ৪ MB-এর কম আকারের ফাইল দিন' } : null) ?? { en: `Server error (${r.status})`, bn: `সার্ভার সমস্যা (${r.status})` })
   }
   return data
 }
