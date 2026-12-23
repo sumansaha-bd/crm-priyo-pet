@@ -197,7 +197,7 @@ def doctor_day(web, api, n=3):
 def test_guest_booking(api, web):
     info = web.get("/api/portal/info").json()
     d, free = doctor_day(web, api)
-    assert free[0] == "10:00"
+    assert free[0] == info["open_time"]
     g = {"branch_id": info["branches"][0]["id"], "kind": "checkup", "doctor_id": d, "starts_at": f"{day(3)}T{free[0]}:00", "name": "Guest", "phone": "+8801899000111", "pet_name": "Leo", "species": "dog", "consent": True}
     r = web.post("/api/portal/bookings", json=g)
     assert r.status_code == 200, r.text
