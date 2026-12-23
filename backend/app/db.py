@@ -52,6 +52,10 @@ class DB:
     def set_user(self, uid):
         self.run("SELECT set_config('app.user_id', %s, true)", [str(uid or "")])
 
+    def set_branch(self, id):
+        """None = every branch. Views and column defaults read this."""
+        self.run("SELECT set_config('app.branch_id', %s, true)", [str(id or "")])
+
     def settings(self):
         return {r["key"]: r["value"] for r in self.all("SELECT key, value FROM settings")}
 

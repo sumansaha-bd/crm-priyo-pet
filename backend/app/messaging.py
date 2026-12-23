@@ -88,7 +88,9 @@ def send_whatsapp(to, tpl, params):
                    json={"messaging_product": "whatsapp", "to": intl(to), "type": "template", "template": {
                        "name": tpl["wa_template"], "language": {"code": tpl["wa_language"]},
                        "components": [{"type": "body", "parameters": [
-                           {"type": "text", "text": re.sub(r"\s+", " ", str(params.get(n) or "-"))} for n in names]}]}})
+                           {"type": "text", "text": re.sub(r"\s+", " ", str(params.get(n) or "-"))} for n in names]}]
+                           # Meta's sign-in code templates also need the code for their "copy code" button
+                           + ([{"type": "button", "sub_type": "url", "index": "0", "parameters": [{"type": "text", "text": params["code"]}]}] if tpl.get("otp") else [])}})
     if r.status_code >= 400:
         raise RuntimeError(f"WhatsApp {r.status_code}: {r.text[:300]}")
     return r.json()["messages"][0]["id"]

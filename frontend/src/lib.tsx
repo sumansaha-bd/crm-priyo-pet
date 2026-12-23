@@ -43,7 +43,7 @@ type Ctx = { lang: 'bn' | 'en'; setLang: (l: 'bn' | 'en') => void; t: (en: strin
 const C = createContext<Ctx>(null as any)
 export const useApp = () => useContext(C)
 
-export function AppProvider({ children }: { children: ReactNode }) {
+export function AppProvider({ children, portal }: { children: ReactNode; portal?: boolean }) {
   const [lang, setL] = useState<'bn' | 'en'>(() => localStorage.getItem('lang') === 'en' ? 'en' : 'bn')
   const [user, setUser] = useState<User | null>(null)
   const [ready, setReady] = useState(false)
@@ -56,6 +56,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
   useEffect(() => { document.documentElement.lang = lang }, [lang])
   useEffect(() => {
+    if (portal) { setReady(true); return }
     api('/auth/me').then(setUser).catch(() => { }).finally(() => setReady(true))
     const out = () => setUser(null)
     window.addEventListener('signed-out', out); return () => window.removeEventListener('signed-out', out)
@@ -99,6 +100,11 @@ export const L: Record<string, [string, string]> = {
   purchase: ['Purchase', 'ক্রয়'], sale: ['Sale', 'বিক্রি'], return: ['Return', 'ফেরত'], damage: ['Damage', 'নষ্ট'], adjustment: ['Adjustment', 'সমন্বয়'],
   doctor: ['Doctor', 'ডাক্তার'], reception: ['Reception', 'রিসেপশন'], manager: ['Manager', 'ম্যানেজার'], admin: ['Admin', 'অ্যাডমিন'],
   queued: ['Queued', 'অপেক্ষায়'], sending: ['Sending', 'যাচ্ছে'], sent: ['Sent', 'পাঠানো'], delivered: ['Delivered', 'পৌঁছেছে'], read: ['Read', 'পড়া হয়েছে'], failed: ['Failed', 'ব্যর্থ'], simulated: ['Test only', 'শুধু পরীক্ষা'], blocked: ['Blocked', 'আটকানো'],
+  transfer: ['Branch transfer', 'শাখা বদল'], points: ['Points', 'পয়েন্ট'], online: ['Online', 'অনলাইন'], sslcommerz: ['Card or mobile banking (SSLCommerz)', 'কার্ড বা মোবাইল ব্যাংকিং (SSLCommerz)'],
+  grooming: ['Grooming', 'গ্রুমিং'], boarding: ['Boarding', 'বোর্ডিং'], reserved: ['Reserved', 'রিজার্ভ'], checked_in: ['Staying', 'আছে'], checked_out: ['Left', 'চলে গেছে'],
+  pending: ['Waiting', 'অপেক্ষায়'], confirmed: ['Confirmed', 'নিশ্চিত'], declined: ['Declined', 'নেওয়া যায়নি'], initiated: ['Not finished', 'অসম্পূর্ণ'], review: ['Needs attention', 'দেখা দরকার'], resolved: ['Settled by hand', 'হাতে মীমাংসা'],
+  fed: ['Fed', 'খাওয়ানো হয়েছে'], walk: ['Walked', 'হাঁটানো হয়েছে'], note: ['Note', 'নোট'], small: ['Small', 'ছোট'], medium: ['Medium', 'মাঝারি'], large: ['Large', 'বড়'],
+  earn: ['Earned', 'অর্জিত'], redeem: ['Used', 'ব্যবহৃত'], refund: ['Given back', 'ফেরত'], adjust: ['Adjusted', 'সমন্বয়'],
   whatsapp: ['WhatsApp', 'হোয়াটসঅ্যাপ'], email: ['Email', 'ইমেইল'], sms: ['SMS', 'এসএমএস'], xray: ['X-ray', 'এক্স-রে'], lab: ['Lab', 'ল্যাব'],
 }
 export const useLabel = () => { const { lang } = useApp(); return (k: string) => L[k]?.[lang === 'bn' ? 1 : 0] ?? k }

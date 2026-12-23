@@ -21,6 +21,7 @@ celery.conf.update(
     beat_schedule={
         "daily": {"task": "app.tasks.daily", "schedule": crontab(hour=9, minute=0)},
         "sweep": {"task": "app.tasks.sweep", "schedule": crontab(minute="*/10")},
+        "payments": {"task": "app.tasks.check_payments", "schedule": crontab(minute="*/30")},
         "backup": {"task": "app.tasks.backup", "schedule": crontab(hour=2, minute=0)},
         "restore-test": {"task": "app.tasks.restore_test", "schedule": crontab(hour=3, minute=0, day_of_month=1)},
     })
@@ -56,7 +57,26 @@ def send_reminders():
             if messaging.queue(db, c, f"reminder_{d['kind']}", {"pet": d["pet_name"], "name": d["name"], "date": d["due_on"].strftime("%d/%m/%Y")},
                                automatic=True, dedupe=f"{d['kind']}:{d['ref_id']}:{d['due_on']}:{d['days']}"):
                 n += 1
+        for m in db.all("""SELECT m.id, m.client_id, m.ends_on, p.name FROM memberships m JOIN membership_plans p ON p.id=m.plan_id JOIN invoices i ON i.id=m.invoice_id
+                           WHERE m.deleted_at IS NULL AND i.status='paid' AND m.ends_on - current_date IN (3,15)
+                             AND NOT EXISTS (SELECT 1 FROM memberships n WHERE n.client_id=m.client_id AND n.deleted_at IS NULL AND n.ends_on>m.ends_on)"""):
+            if messaging.queue(db, db.get("clients", m["client_id"]), "membership_expiry", {"name": m["name"], "date": m["ends_on"].strftime("%d/%m/%Y")},
+                               automatic=True, dedupe=f"membership:{m['id']}:{m['ends_on']}:{db.val('SELECT %s-current_date', [m['ends_on']])}"):
+                n += 1
     return n
+
+
+@celery.task
+def check_payments():
+    """Ask the gateways about payments whose customer never came back to our page."""
+    from .routers.pay import finish
+    with session() as db:
+        rows = db.all("SELECT token FROM online_payments WHERE status='initiated' AND created_at BETWEEN now()-interval '3 days' AND now()-interval '15 minutes'")
+    for x in rows:
+        try:
+            finish(x["token"], {})
+        except Exception:
+            log.exception("could not check an online payment")
 
 
 def stock_alerts(db):
@@ -64,7 +84,7 @@ def stock_alerts(db):
     low = db.all("""SELECT p.id, p.name, p.base_unit, s.stock, p.reorder_level FROM products p JOIN product_stock s ON s.product_id=p.id
                     WHERE p.deleted_at IS NULL AND p.type<>'service' AND s.stock < p.reorder_level ORDER BY s.stock/nullif(p.reorder_level,0), p.name""")
     exp = db.all("""SELECT b.id, p.name, p.base_unit, b.batch_no, b.quantity, b.expiry, b.expiry < current_date AS expired FROM stock_batches b
-                    JOIN products p ON p.id=b.product_id WHERE b.deleted_at IS NULL AND b.quantity>0 AND b.expiry <= current_date + %s::int ORDER BY b.expiry""", [days])
+                    JOIN products p ON p.id=b.product_id WHERE b.deleted_at IS NULL AND (app_branch() IS NULL OR b.branch_id=app_branch()) AND b.quantity>0 AND b.expiry <= current_date + %s::int ORDER BY b.expiry""", [days])
     return low, exp
 
 

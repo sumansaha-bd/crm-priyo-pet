@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Priyo Pet & Vet Care CRM API",
-  "version": "1.0.0"
+  "version": "2.0.0"
  },
  "paths": {
   "/api/auth/login": {
@@ -2416,6 +2416,57 @@
     }
    }
   },
+  "/api/batches/{id}/transfer": {
+   "post": {
+    "tags": [
+     "inventory"
+    ],
+    "summary": "Transfer",
+    "description": "Move stock to another branch. Batch number, expiry and cost travel with it.",
+    "operationId": "transfer_api_batches__id__transfer_post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransferIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/stock-alerts": {
    "get": {
     "tags": [
@@ -2518,6 +2569,46 @@
        }
       }
      }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/invoices/preview": {
+   "post": {
+    "tags": [
+     "billing"
+    ],
+    "summary": "Preview",
+    "description": "What this invoice will come to, before it is saved.",
+    "operationId": "preview_api_invoices_preview_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InvoiceIn"
+       }
+      }
+     },
+     "required": true
     },
     "responses": {
      "200": {
@@ -2687,6 +2778,86 @@
     "summary": "Billables",
     "description": "Prescribed medicines and vaccines given, ready to drop into a new invoice.",
     "operationId": "billables_api_visits__id__billables_get",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/grooming/{id}/billables": {
+   "get": {
+    "tags": [
+     "billing"
+    ],
+    "summary": "Grooming Billables",
+    "operationId": "grooming_billables_api_grooming__id__billables_get",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/boarding/{id}/billables": {
+   "get": {
+    "tags": [
+     "billing"
+    ],
+    "summary": "Boarding Billables",
+    "operationId": "boarding_billables_api_boarding__id__billables_get",
     "parameters": [
      {
       "name": "id",
@@ -2911,6 +3082,1916 @@
       }
      },
      "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/groomers": {
+   "get": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Groomers",
+    "operationId": "groomers_api_groomers_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Add Groomer",
+    "operationId": "add_groomer_api_groomers_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GroomerIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/groomers/{id}": {
+   "put": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Edit Groomer",
+    "operationId": "edit_groomer_api_groomers__id__put",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GroomerIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/grooming": {
+   "get": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Grooming",
+    "operationId": "grooming_api_grooming_get",
+    "parameters": [
+     {
+      "name": "start",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "title": "Start"
+      }
+     },
+     {
+      "name": "end",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "End"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Add Grooming",
+    "operationId": "add_grooming_api_grooming_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GroomIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/grooming/{id}": {
+   "put": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Edit Grooming",
+    "operationId": "edit_grooming_api_grooming__id__put",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GroomIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/grooming/{id}/status": {
+   "post": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Grooming Status",
+    "operationId": "grooming_status_api_grooming__id__status_post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GroomStatus"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/grooming/{id}/photo": {
+   "post": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Grooming Photo",
+    "operationId": "grooming_photo_api_grooming__id__photo_post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_grooming_photo_api_grooming__id__photo_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/kennels": {
+   "get": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Kennels",
+    "operationId": "kennels_api_kennels_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Add Kennel",
+    "operationId": "add_kennel_api_kennels_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/KennelIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/kennels/{id}": {
+   "put": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Edit Kennel",
+    "operationId": "edit_kennel_api_kennels__id__put",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/KennelIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/boarding": {
+   "get": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Boarding",
+    "description": "Stays touching this period, plus anyone still in the house.",
+    "operationId": "boarding_api_boarding_get",
+    "parameters": [
+     {
+      "name": "start",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "title": "Start"
+      }
+     },
+     {
+      "name": "end",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "title": "End"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Add Stay",
+    "operationId": "add_stay_api_boarding_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StayIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/boarding/{id}": {
+   "get": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Stay",
+    "operationId": "stay_api_boarding__id__get",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Edit Stay",
+    "operationId": "edit_stay_api_boarding__id__put",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StayIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/boarding/{id}/check-in": {
+   "post": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Check In",
+    "operationId": "check_in_api_boarding__id__check_in_post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/boarding/{id}/check-out": {
+   "post": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Check Out",
+    "operationId": "check_out_api_boarding__id__check_out_post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/boarding/{id}/cancel": {
+   "post": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Cancel Stay",
+    "operationId": "cancel_stay_api_boarding__id__cancel_post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/boarding/{id}/logs": {
+   "post": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Add Log",
+    "operationId": "add_log_api_boarding__id__logs_post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_add_log_api_boarding__id__logs_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/boarding-logs/{id}": {
+   "delete": {
+    "tags": [
+     "grooming & boarding"
+    ],
+    "summary": "Del Log",
+    "operationId": "del_log_api_boarding_logs__id__delete",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/loyalty": {
+   "get": {
+    "tags": [
+     "loyalty & membership"
+    ],
+    "summary": "Overview",
+    "operationId": "overview_api_loyalty_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/membership-plans": {
+   "get": {
+    "tags": [
+     "loyalty & membership"
+    ],
+    "summary": "Plans",
+    "operationId": "plans_api_membership_plans_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "loyalty & membership"
+    ],
+    "summary": "Add Plan",
+    "operationId": "add_plan_api_membership_plans_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlanIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/membership-plans/{id}": {
+   "put": {
+    "tags": [
+     "loyalty & membership"
+    ],
+    "summary": "Edit Plan",
+    "operationId": "edit_plan_api_membership_plans__id__put",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlanIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/clients/{id}/rewards": {
+   "get": {
+    "tags": [
+     "loyalty & membership"
+    ],
+    "summary": "Client Rewards",
+    "operationId": "client_rewards_api_clients__id__rewards_get",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/clients/{id}/memberships": {
+   "post": {
+    "tags": [
+     "loyalty & membership"
+    ],
+    "summary": "Sell",
+    "description": "Sells the package as an ordinary invoice. It starts working when that invoice is fully paid.",
+    "operationId": "sell_api_clients__id__memberships_post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SellIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/clients/{id}/points": {
+   "post": {
+    "tags": [
+     "loyalty & membership"
+    ],
+    "summary": "Adjust",
+    "operationId": "adjust_api_clients__id__points_post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PointsIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/portal/info": {
+   "get": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Info",
+    "operationId": "info_api_portal_info_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/portal/slots": {
+   "get": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Slots",
+    "description": "Free times only; never who has the others.",
+    "operationId": "slots_api_portal_slots_get",
+    "parameters": [
+     {
+      "name": "doctor_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Doctor Id"
+      }
+     },
+     {
+      "name": "day",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "title": "Day"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/portal/bookings": {
+   "post": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Book",
+    "operationId": "book_api_portal_bookings_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BookIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/portal/code": {
+   "post": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Send Code",
+    "operationId": "send_code_api_portal_code_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PhoneIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/portal/verify": {
+   "post": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Verify",
+    "operationId": "verify_api_portal_verify_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CodeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/portal/link": {
+   "post": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Use Link",
+    "operationId": "use_link_api_portal_link_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LinkIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/portal/logout": {
+   "post": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Logout",
+    "operationId": "logout_api_portal_logout_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/clients/{id}/portal-link": {
+   "post": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Make Link",
+    "description": "For staff to hand to a client whose identity they know.",
+    "operationId": "make_link_api_clients__id__portal_link_post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/clients/{id}/portal-reset": {
+   "post": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Reset",
+    "description": "Signs the client out on every phone and cancels old links.",
+    "operationId": "reset_api_clients__id__portal_reset_post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/portal/me": {
+   "get": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Home",
+    "operationId": "home_api_portal_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/portal/bookings/{id}/cancel": {
+   "post": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Cancel",
+    "operationId": "cancel_api_portal_bookings__id__cancel_post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/portal/{kind}/{id}/pdf": {
+   "get": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Document",
+    "operationId": "document_api_portal__kind___id__pdf_get",
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "invoice",
+        "prescription"
+       ],
+       "type": "string",
+       "title": "Kind"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/bookings": {
+   "get": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Bookings",
+    "operationId": "bookings_api_bookings_get",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "pending",
+       "title": "Status"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/bookings/{id}/confirm": {
+   "post": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Confirm",
+    "operationId": "confirm_api_bookings__id__confirm_post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Confirm"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/bookings/{id}/decline": {
+   "post": {
+    "tags": [
+     "client portal"
+    ],
+    "summary": "Decline",
+    "operationId": "decline_api_bookings__id__decline_post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Decline"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pay/{h}": {
+   "get": {
+    "tags": [
+     "online payment"
+    ],
+    "summary": "Look",
+    "operationId": "look_api_pay__h__get",
+    "parameters": [
+     {
+      "name": "h",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "H"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "online payment"
+    ],
+    "summary": "Start",
+    "operationId": "start_api_pay__h__post",
+    "parameters": [
+     {
+      "name": "h",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "H"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PayStart"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/online-payments": {
+   "get": {
+    "tags": [
+     "online payment"
+    ],
+    "summary": "Listing",
+    "operationId": "listing_api_online_payments_get",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Status"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/online-payments/{id}/check": {
+   "post": {
+    "tags": [
+     "online payment"
+    ],
+    "summary": "Recheck",
+    "operationId": "recheck_api_online_payments__id__check_post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/online-payments/{id}/resolve": {
+   "post": {
+    "tags": [
+     "online payment"
+    ],
+    "summary": "Resolve",
+    "description": "A manager has dealt with it by hand: refunded through the gateway, or entered on another invoice.",
+    "operationId": "resolve_api_online_payments__id__resolve_post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Resolve"
+       }
+      }
+     }
     },
     "responses": {
      "200": {
@@ -3275,6 +5356,112 @@
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/UserIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/branches": {
+   "get": {
+    "tags": [
+     "branches"
+    ],
+    "summary": "Branches",
+    "operationId": "branches_api_branches_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "branches"
+    ],
+    "summary": "Add Branch",
+    "operationId": "add_branch_api_branches_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BranchIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/branches/{id}": {
+   "put": {
+    "tags": [
+     "branches"
+    ],
+    "summary": "Edit Branch",
+    "operationId": "edit_branch_api_branches__id__put",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BranchIn"
        }
       }
      }
@@ -3786,6 +5973,71 @@
     ],
     "title": "ApptIn"
    },
+   "Benefit": {
+    "properties": {
+     "product_id": {
+      "type": "integer",
+      "title": "Product Id"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 99999999.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Quantity"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "product_id",
+     "quantity"
+    ],
+    "title": "Benefit"
+   },
+   "Body_add_log_api_boarding__id__logs_post": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "fed",
+       "walk",
+       "medicine",
+       "note"
+      ],
+      "title": "Kind"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note",
+      "default": ""
+     },
+     "file": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "binary",
+        "contentMediaType": "application/octet-stream"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "title": "Body_add_log_api_boarding__id__logs_post"
+   },
    "Body_add_photo_api_pets__id__photos_post": {
     "properties": {
      "file": {
@@ -3841,6 +6093,30 @@
     ],
     "title": "Body_attach_api_visits__id__attachments_post"
    },
+   "Body_grooming_photo_api_grooming__id__photo_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "before",
+       "after"
+      ],
+      "title": "Kind"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file",
+     "kind"
+    ],
+    "title": "Body_grooming_photo_api_grooming__id__photo_post"
+   },
    "Body_logo_api_settings_logo_post": {
     "properties": {
      "file": {
@@ -3855,6 +6131,194 @@
      "file"
     ],
     "title": "Body_logo_api_settings_logo_post"
+   },
+   "BookIn": {
+    "properties": {
+     "branch_id": {
+      "type": "integer",
+      "title": "Branch Id"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "consultation",
+       "vaccination",
+       "deworming",
+       "checkup",
+       "followup",
+       "grooming",
+       "boarding"
+      ],
+      "title": "Kind"
+     },
+     "doctor_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Doctor Id"
+     },
+     "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Starts At"
+     },
+     "until": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Until"
+     },
+     "pet_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pet Id"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "pet_name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pet Name"
+     },
+     "species": {
+      "type": "string",
+      "enum": [
+       "dog",
+       "cat",
+       "other"
+      ],
+      "title": "Species",
+      "default": "dog"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "consent": {
+      "type": "boolean",
+      "title": "Consent",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "branch_id",
+     "kind",
+     "starts_at"
+    ],
+    "title": "BookIn"
+   },
+   "BranchIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "name_bn": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name Bn"
+     },
+     "address": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "BranchIn"
    },
    "Broadcast": {
     "properties": {
@@ -4096,6 +6560,168 @@
     ],
     "title": "Code"
    },
+   "CodeIn": {
+    "properties": {
+     "phone": {
+      "type": "string",
+      "title": "Phone"
+     },
+     "code": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Code"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "phone",
+     "code"
+    ],
+    "title": "CodeIn"
+   },
+   "Confirm": {
+    "properties": {
+     "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Starts At"
+     },
+     "client_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Client Id"
+     },
+     "pet_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pet Id"
+     },
+     "doctor_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Doctor Id"
+     },
+     "product_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Id"
+     },
+     "groomer_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Groomer Id"
+     },
+     "kennel_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kennel Id"
+     },
+     "until": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Until"
+     },
+     "minutes": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 480.0,
+        "minimum": 5.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes"
+     },
+     "price": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 99999999.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "starts_at"
+    ],
+    "title": "Confirm"
+   },
+   "Decline": {
+    "properties": {
+     "reply": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reply"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "Decline"
+   },
    "DoseIn": {
     "properties": {
      "pet_id": {
@@ -4167,6 +6793,148 @@
      "given_on"
     ],
     "title": "DoseIn"
+   },
+   "GroomIn": {
+    "properties": {
+     "pet_id": {
+      "type": "integer",
+      "title": "Pet Id"
+     },
+     "product_id": {
+      "type": "integer",
+      "title": "Product Id"
+     },
+     "groomer_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Groomer Id"
+     },
+     "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Starts At"
+     },
+     "minutes": {
+      "type": "integer",
+      "maximum": 480.0,
+      "minimum": 10.0,
+      "title": "Minutes",
+      "default": 60
+     },
+     "price": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 99999999.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price"
+     },
+     "instructions": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Instructions"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "pet_id",
+     "product_id",
+     "starts_at"
+    ],
+    "title": "GroomIn"
+   },
+   "GroomStatus": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "arrived",
+       "in_progress",
+       "completed",
+       "cancelled",
+       "no_show"
+      ],
+      "title": "Status"
+     },
+     "result_note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Result Note"
+     },
+     "notify": {
+      "type": "boolean",
+      "title": "Notify",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "GroomStatus"
+   },
+   "GroomerIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "GroomerIn"
    },
    "HTTPValidationError": {
     "properties": {
@@ -4269,6 +7037,33 @@
        }
       ],
       "title": "Note"
+     },
+     "grooming_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grooming Id"
+     },
+     "stay_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stay Id"
+     },
+     "use_membership": {
+      "type": "boolean",
+      "title": "Use Membership",
+      "default": true
      }
     },
     "additionalProperties": false,
@@ -4360,6 +7155,53 @@
     ],
     "title": "Item"
    },
+   "KennelIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "size": {
+      "type": "string",
+      "enum": [
+       "small",
+       "medium",
+       "large"
+      ],
+      "title": "Size",
+      "default": "medium"
+     },
+     "species": {
+      "type": "string",
+      "enum": [
+       "all",
+       "dog",
+       "cat",
+       "other"
+      ],
+      "title": "Species",
+      "default": "all"
+     },
+     "product_id": {
+      "type": "integer",
+      "title": "Product Id"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "product_id"
+    ],
+    "title": "KennelIn"
+   },
    "LineIn": {
     "properties": {
      "product_id": {
@@ -4414,6 +7256,22 @@
     ],
     "title": "LineIn"
    },
+   "LinkIn": {
+    "properties": {
+     "token": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Token"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "token"
+    ],
+    "title": "LinkIn"
+   },
    "Login": {
     "properties": {
      "email": {
@@ -4463,7 +7321,8 @@
        "cash",
        "bkash",
        "nagad",
-       "card"
+       "card",
+       "points"
       ],
       "title": "Method"
      },
@@ -4487,6 +7346,25 @@
      "method"
     ],
     "title": "PayIn"
+   },
+   "PayStart": {
+    "properties": {
+     "gateway": {
+      "type": "string",
+      "enum": [
+       "sslcommerz",
+       "bkash",
+       "nagad"
+      ],
+      "title": "Gateway"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "gateway"
+    ],
+    "title": "PayStart"
    },
    "PetIn": {
     "properties": {
@@ -4605,6 +7483,134 @@
      "species"
     ],
     "title": "PetIn"
+   },
+   "PhoneIn": {
+    "properties": {
+     "phone": {
+      "type": "string",
+      "title": "Phone"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "phone"
+    ],
+    "title": "PhoneIn"
+   },
+   "PlanIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "price": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 99999999.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Price"
+     },
+     "months": {
+      "type": "integer",
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "Months",
+      "default": 12
+     },
+     "service_discount": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 99999999.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Service Discount",
+      "default": "0"
+     },
+     "product_discount": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 99999999.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Product Discount",
+      "default": "0"
+     },
+     "benefits": {
+      "items": {
+       "$ref": "#/components/schemas/Benefit"
+      },
+      "type": "array",
+      "maxItems": 30,
+      "title": "Benefits",
+      "default": []
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "price"
+    ],
+    "title": "PlanIn"
+   },
+   "PointsIn": {
+    "properties": {
+     "points": {
+      "type": "integer",
+      "maximum": 1000000.0,
+      "minimum": -1000000.0,
+      "title": "Points"
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Note"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "points",
+     "note"
+    ],
+    "title": "PointsIn"
    },
    "ProductIn": {
     "properties": {
@@ -4947,6 +7953,28 @@
     ],
     "title": "Registration"
    },
+   "Resolve": {
+    "properties": {
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "note"
+    ],
+    "title": "Resolve"
+   },
    "ReturnIn": {
     "properties": {
      "items": {
@@ -5061,6 +8089,39 @@
     "type": "object",
     "title": "RxIn"
    },
+   "SellIn": {
+    "properties": {
+     "plan_id": {
+      "type": "integer",
+      "title": "Plan Id"
+     },
+     "pet_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pet Id"
+     },
+     "payments": {
+      "items": {
+       "$ref": "#/components/schemas/PayIn"
+      },
+      "type": "array",
+      "title": "Payments",
+      "default": []
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "plan_id"
+    ],
+    "title": "SellIn"
+   },
    "SendIn": {
     "properties": {
      "client_id": {
@@ -5143,6 +8204,113 @@
      "status"
     ],
     "title": "StatusIn"
+   },
+   "StayIn": {
+    "properties": {
+     "pet_id": {
+      "type": "integer",
+      "title": "Pet Id"
+     },
+     "kennel_id": {
+      "type": "integer",
+      "title": "Kennel Id"
+     },
+     "check_in": {
+      "type": "string",
+      "format": "date",
+      "title": "Check In"
+     },
+     "check_out": {
+      "type": "string",
+      "format": "date",
+      "title": "Check Out"
+     },
+     "daily_rate": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 99999999.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Daily Rate"
+     },
+     "feeding": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Feeding"
+     },
+     "medication": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Medication"
+     },
+     "belongings": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Belongings"
+     },
+     "emergency_contact": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Emergency Contact"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "pet_id",
+     "kennel_id",
+     "check_in",
+     "check_out"
+    ],
+    "title": "StayIn"
    },
    "StockIn": {
     "properties": {
@@ -5362,6 +8530,46 @@
     ],
     "title": "Tpl"
    },
+   "TransferIn": {
+    "properties": {
+     "to_branch_id": {
+      "type": "integer",
+      "title": "To Branch Id"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 99999999.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Quantity"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "to_branch_id",
+     "quantity"
+    ],
+    "title": "TransferIn"
+   },
    "UserIn": {
     "properties": {
      "name": {
@@ -5421,6 +8629,17 @@
       ],
       "title": "Commission Rate",
       "default": "0"
+     },
+     "branch_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Branch Id"
      },
      "is_active": {
       "type": "boolean",

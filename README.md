@@ -1,7 +1,13 @@
 # প্রিয় পেট অ্যান্ড ভেট কেয়ার CRM
 
 ভেট ক্লিনিক, ফার্মেসি ও পেট শপের জন্য এক জায়গায় ক্লায়েন্ট, ভিজিট, প্রেসক্রিপশন, বিলিং, ইনভেন্টরি ও রিমাইন্ডার।
-ডেভেলপার গাইডলাইন v2.0-এর প্রথম ধাপ (Phase 1)।
+ডেভেলপার গাইডলাইন v2.0-এর দুই ধাপই (Phase 1 ও Phase 2) আছে। দ্বিতীয় ধাপে যোগ হয়েছে:
+
+- **গ্রুমিং ও বোর্ডিং**: বুকিং, গ্রুমার, কেনেলের ক্যালেন্ডার, আগে/পরের ছবি, দৈনিক যত্নের নোট, সেখান থেকেই ইনভয়েস
+- **পয়েন্ট ও বার্ষিক মেম্বারশিপ**: পয়েন্ট শুরুতে বন্ধ; সেটিংসে হার দিলে চালু হয়
+- **ক্লায়েন্ট অ্যাপ** (`/portal`): অনলাইন বুকিং, টিকার তারিখ, প্রেসক্রিপশন, বিল। ফোনে ব্রাউজার থেকে ইনস্টল করা যায়; Play Store বা App Store-এর অ্যাপ নয়
+- **অনলাইন পেমেন্ট**: SSLCommerz, bKash, Nagad
+- **একাধিক শাখা**: স্টক, ক্যাশ, অ্যাপয়েন্টমেন্ট ও ইনভয়েস শাখা অনুযায়ী আলাদা; ক্লায়েন্ট ও পেট এক
 
 FastAPI · PostgreSQL · Redis/Celery · WeasyPrint · React + Tailwind
 
@@ -95,6 +101,18 @@ git pull && docker compose up -d --build --wait
 
 প্রতিদিন সকাল ৯টায় (ঢাকা) ৭ দিন ও ১ দিন আগের রিমাইন্ডার যায়।
 
+## অনলাইন পেমেন্ট চালু করা
+
+প্রতিটি গেটওয়ের জন্য আলাদা মার্চেন্ট অ্যাকাউন্ট লাগে। কী বসালেই সেই পদ্ধতি ক্লায়েন্টদের কাছে দেখা যায়; নামগুলো `.env.example`-এ আছে (Vercel-এ Environment Variables-এ বসবে)।
+
+1. আগে স্যান্ডবক্সে পরীক্ষা করুন: `SSLCZ_URL=https://sandbox.sslcommerz.com`, `BKASH_URL=https://tokenized.sandbox.bka.sh/v1.2.0-beta`, আর Nagad-এর টেস্ট ঠিকানা তাদের কাছ থেকে নিন। কোডটি নকল গেটওয়ে দিয়ে পরীক্ষা করা; আসল অ্যাকাউন্টে এখনো পরীক্ষা হয়নি।
+2. ইনভয়েসের পেজ থেকে **পেমেন্ট লিংক কপি** করে ক্লায়েন্টকে দিন, বা ক্লায়েন্ট অ্যাপ থেকেই দেবেন। গেটওয়ে নিশ্চিত করলে তবেই টাকা ইনভয়েসে যোগ হয়।
+3. **ইনভয়েস → অনলাইন পেমেন্ট**-এ "দেখা দরকার" থাকলে টাকা এসেছে কিন্তু ইনভয়েসে বসেনি (যেমন একই বিল কাউন্টারেও দেওয়া হয়েছে)। ফেরত দেওয়া হয় গেটওয়ের নিজের প্যানেল থেকে।
+
+## ক্লায়েন্ট অ্যাপে লগইন
+
+SMS বা WhatsApp চালু থাকলে ক্লায়েন্ট ফোনে কোড পেয়ে লগইন করেন (WhatsApp-এ `priyo_login_code` নামে Authentication টেমপ্লেট লাগবে)। না থাকলে ক্লায়েন্টের পেজ থেকে **লগইন লিংক** তৈরি করে দিন। বুকিং করতে লগইন লাগে না।
+
 ## ব্যাকআপ
 
 প্রতি রাত ২টায় ব্যাকআপ, ৩০ দিন সংরক্ষণ। প্রতি মাসের ১ তারিখে নিজে থেকে রিস্টোর টেস্ট হয়; ব্যর্থ হলে worker লগে (ও Sentry-তে) এরর আসে।
@@ -140,7 +158,7 @@ Tests create and drop their own database (`TEST_DATABASE_URL` sets the server):
 cd backend && pytest -q
 ```
 
-API docs: `/api/docs` on a running server, or `docs/openapi.json`. Schema: `backend/migrations/001_schema.sql`.
+API docs: `/api/docs` on a running server, or `docs/openapi.json`. Schema: `backend/migrations/`.
 
 ### Where things are
 
@@ -149,6 +167,8 @@ API docs: `/api/docs` on a running server, or `docs/openapi.json`. Schema: `back
 | `backend/app/security.py` | The whole role policy (`PERMS`), sessions, signed links |
 | `backend/app/routers/` | One file per module |
 | `backend/app/messaging.py`, `tasks.py` | Consent, fallback, schedule |
+| `backend/app/rewards.py`, `gateways.py` | Points and membership rules; payment gateways |
+| `frontend/src/pages/portal.tsx`, `backend/app/routers/portal.py` | Client app |
 | `backend/app/pdf.py`, `templates/` | Prescription, consent form, invoice, receipt, reports |
 | `backend/tests/test_acceptance.py` | Tests grouped by the acceptance checklist |
 | `frontend/src/pages/` | Screens; `t('English', 'বাংলা')` holds both languages |
@@ -161,5 +181,10 @@ API docs: `/api/docs` on a running server, or `docs/openapi.json`. Schema: `back
 - All revenue, commission and profit figures read the `sales_lines` view. Income is counted on the invoice date; returns count on the day they happen.
 - Commission applies to services only, at the doctor's rate on the invoice date, after discount.
 - Returned value first reduces what the client owes; only the rest is refunded.
+- The branch of a request is set in `need()` as `app.branch_id`. New rows take it by default, and `sales_lines` and `product_stock` filter by it; empty means all branches and is only allowed on the dashboard and reports.
+- Points are an append-only ledger. They follow money received, so a refund takes them back; what was paid with points is returned as points.
+- Membership prices are worked out only on the server (`price_up`), for the preview and the invoice alike. A membership works once its invoice is fully paid.
+- An online payment is recorded only after a server-to-server check, once, under the invoice lock. The browser's return address proves nothing.
+- Client sign-ins use a different key from staff sessions, so neither works in place of the other.
 - Managers can see invoices but not create them; doctors cannot see invoices or purchase prices. Change `PERMS` to alter this.
 - The allergy check matches words in the allergy note against brand and generic names. It is an aid; it does not know every drug class.

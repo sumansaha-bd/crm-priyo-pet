@@ -1,0 +1,9 @@
+{
+  "id": "/portal", "name": "প্রিয় পেট অ্যান্ড ভেট কেয়ার", "short_name": "প্রিয় পেট", "lang": "bn", "start_url": "/portal", "scope": "/portal", "display": "standalone",
+  "background_color": "#f3f6f4", "theme_color": "#0f4a3f",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

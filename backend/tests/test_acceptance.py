@@ -289,7 +289,8 @@ def test_every_route_needs_login():
     from fastapi.testclient import TestClient
     from app.main import app
     c = TestClient(app)
-    public = ("/api/auth/login", "/api/auth/logout", "/api/health", "/api/webhooks", "/api/files")
+    public = ("/api/auth/login", "/api/auth/logout", "/api/health", "/api/webhooks", "/api/files",
+              "/api/portal/", "/api/pay/")  # the portal checks the client's own sign-in; see test_phase2
     n = 0
     for path, ops in app.openapi()["paths"].items():
         if path.startswith("/api") and not path.startswith(public):

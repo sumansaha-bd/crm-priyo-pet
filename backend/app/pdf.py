@@ -9,7 +9,7 @@ from fastapi import Response
 from jinja2 import Environment, FileSystemLoader
 from markupsafe import Markup
 
-from . import storage
+from . import gateways, storage
 from .config import BASE, cfg
 from .errors import fail
 
@@ -21,7 +21,7 @@ env.filters["d"] = lambda x: (x.astimezone(DHAKA) if isinstance(x, datetime) els
 env.filters["css"] = lambda x: Markup("".join(ch for ch in x if ch not in "\"\\<>\n\r"))
 SPECIES = {"dog": "Dog / কুকুর", "cat": "Cat / বিড়াল", "other": "Other / অন্যান্য"}
 SEX = {"male": "Male / পুরুষ", "female": "Female / স্ত্রী", "unknown": "-"}
-METHOD = {"cash": "নগদ / Cash", "bkash": "bKash", "nagad": "Nagad", "card": "Card"}
+METHOD = {"cash": "নগদ / Cash", "bkash": "bKash", "nagad": "Nagad", "card": "Card", "points": "পয়েন্ট / Points", "online": "অনলাইন / Online"}
 
 
 @functools.lru_cache(1)
@@ -42,9 +42,12 @@ def _fetcher():
     return Local(allowed_protocols={"file", "data"})
 
 
-def render(db, tpl, name, **ctx):
+def render(db, tpl, name, branch=None, **ctx):
     from weasyprint import HTML
     s = db.settings()
+    br = branch and db.one("SELECT address, phone FROM branches WHERE id=%s", [branch])
+    if br:  # a branch with its own address prints that one
+        s |= {"clinic_address": br["address"] or s["clinic_address"], "clinic_phone": br["phone"] or s["clinic_phone"]}
     logo = None
     if s.get("logo"):
         logo = f"data:{storage.TYPES[s['logo'].rsplit('.', 1)[1]]};base64," + base64.b64encode(storage.read(s["logo"])).decode()
@@ -85,7 +88,7 @@ def prescription(db, id):
         fail(409, "Finalize the prescription before printing", "প্রিন্টের আগে প্রেসক্রিপশন চূড়ান্ত করুন")
     items = db.all("SELECT i.*, p.generic_name FROM prescription_items i LEFT JOIN products p ON p.id=i.product_id WHERE prescription_id=%s ORDER BY i.id", [id])
     newer = db.val("SELECT version_number FROM prescriptions WHERE parent_prescription_id=%s AND status='final'", [id])
-    return render(db, "prescription.html", f"prescription-{id}-v{rx['version_number']}", rx=rx, items=items, v=_visit(db, rx["visit_id"]), newer=newer, qr=qr("rx", rx["qr_hash"]))
+    return render(db, "prescription.html", f"prescription-{id}-v{rx['version_number']}", rx=rx, items=items, branch=db.val("SELECT branch_id FROM visits WHERE id=%s", [rx["visit_id"]]), v=_visit(db, rx["visit_id"]), newer=newer, qr=qr("rx", rx["qr_hash"]))
 
 
 def consent(db, visit_id, procedure):
@@ -101,13 +104,15 @@ def invoice_data(db, id):
     i["client"] = db.one("SELECT id, name, phone, address FROM clients WHERE id=%s", [i["client_id"]])
     i["pet"] = db.one("SELECT id, name, species FROM pets WHERE id=%s", [i["pet_id"]])
     i["doctor_name"] = db.val("SELECT name FROM users WHERE id=%s", [i["doctor_id"]])
+    i["membership"] = db.val("SELECT p.name FROM memberships m JOIN membership_plans p ON p.id=m.plan_id WHERE m.id=%s", [i["membership_id"]])
+    i["points"] = db.val("SELECT coalesce(sum(points),0) FROM loyalty_entries WHERE invoice_id=%s AND kind='earn'", [id])
     i["due"] = i["total"] - i["returned"] - i["paid"]
     return i
 
 
 def invoice(db, id, size):
     i = invoice_data(db, id)
-    return render(db, "invoice.html" if size == "a4" else "receipt.html", i["invoice_no"], i=i, qr=qr("invoice", i["qr_hash"]))
+    return render(db, "invoice.html" if size == "a4" else "receipt.html", i["invoice_no"], branch=i["branch_id"], i=i, qr=qr("invoice", i["qr_hash"]))
 
 
 def report(db, en, bn, cols, rows, totals, start, end):
@@ -122,6 +127,6 @@ def verify_page(db, kind, h):
             EXISTS (SELECT 1 FROM prescriptions n WHERE n.parent_prescription_id=r.id AND n.status='final') superseded
             FROM prescriptions r JOIN visits v ON v.id=r.visit_id JOIN pets p ON p.id=v.pet_id JOIN users u ON u.id=r.doctor_id WHERE r.qr_hash=%s AND r.status='final'""", [h])
     elif kind == "invoice":
-        doc = db.one("""SELECT 'ইনভয়েস / Invoice' kind, i.invoice_no AS no, i.invoice_date AS day, NULL doctor, NULL registration_no, p.name pet, i.total, false superseded
+        doc = db.one("""SELECT 'ইনভয়েস / Invoice' kind, i.invoice_no AS no, i.invoice_date AS day, NULL doctor, NULL registration_no, p.name pet, i.total, false superseded, i.total-i.returned-i.paid due
             FROM invoices i LEFT JOIN pets p ON p.id=i.pet_id WHERE i.qr_hash=%s""", [h])
-    return env.get_template("verify.html").render(s=s, doc=doc), 200 if doc else 404
+    return env.get_template("verify.html").render(s=s, doc=doc, pay=f"/portal/pay/{h}" if doc and kind == "invoice" and doc["due"] > 0 and gateways.available() else None), 200 if doc else 404

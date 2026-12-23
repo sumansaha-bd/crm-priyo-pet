@@ -89,7 +89,7 @@ def doctors(c: Ctx = need("client.read")):
 # ---------- appointments ----------
 @r.get("/appointments")
 def appointments(start: date, end: date | None = None, doctor_id: int | None = None, c: Ctx = need("client.read")):
-    return c.db.all(APPT + " AND a.starts_at >= %s::date AND a.starts_at < %s::date + 1 AND (%s::bigint IS NULL OR a.doctor_id=%s) ORDER BY a.starts_at",
+    return c.db.all(APPT + " AND a.branch_id=work_branch() AND a.starts_at >= %s::date AND a.starts_at < %s::date + 1 AND (%s::bigint IS NULL OR a.doctor_id=%s) ORDER BY a.starts_at",
                     [start, end or start, doctor_id, doctor_id])
 
 

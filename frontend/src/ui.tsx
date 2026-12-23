@@ -26,7 +26,7 @@ export function Page({ title, sub, actions, children }: { title: ReactNode; sub?
   return <><div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><h1 className="text-2xl leading-snug font-bold">{title}</h1>{sub && <div className="text-mute">{sub}</div>}</div><div className="flex flex-wrap gap-2">{actions}</div></div><div className="space-y-4">{children}</div></>
 }
 const tones: Record<string, string> = { ok: 'bg-ok-tint text-ok', warn: 'bg-warn-tint text-warn', bad: 'bg-danger-tint text-danger', info: 'bg-tint text-brand', mute: 'bg-paper text-mute' }
-const tone: Record<string, string> = { completed: 'ok', paid: 'ok', sent: 'ok', delivered: 'ok', read: 'ok', arrived: 'warn', partial: 'warn', in_progress: 'info', unpaid: 'bad', failed: 'bad', blocked: 'bad', scheduled: 'mute' }
+const tone: Record<string, string> = { completed: 'ok', paid: 'ok', sent: 'ok', delivered: 'ok', read: 'ok', arrived: 'warn', partial: 'warn', in_progress: 'info', unpaid: 'bad', review: 'bad', declined: 'bad', pending: 'warn', confirmed: 'ok', checked_in: 'info', reserved: 'warn', failed: 'bad', blocked: 'bad', scheduled: 'mute' }
 export function Badge({ v, tone: tn, children }: { v?: string; tone?: string; children?: ReactNode }) {
   const l = useLabel()
   return <span className={`inline-block rounded-md px-2 py-0.5 text-[13px] font-semibold whitespace-nowrap ${tones[tn || tone[v || ''] || 'mute']}`}>{children ?? l(v || '')}</span>

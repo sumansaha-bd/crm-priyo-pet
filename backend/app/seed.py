@@ -100,7 +100,42 @@ def demo():
                 # demo only: spread the sales over the last 30 days
                 db.run("UPDATE invoices SET invoice_date=current_date-%s::int WHERE id=%s", [back, x["id"]])
                 db.run("UPDATE payments SET paid_at=now()-make_interval(days=>%s) WHERE invoice_id=%s", [back, x["id"]])
+        phase2(db, P, pets, today, rnd)
     print(f"Demo users: admin, manager, reception, doctor, doctor2 @demo.local  password: {DEMO_PASSWORD}")
+
+
+def phase2(db, P, pets, today, rnd):
+    """Second branch, grooming, boarding, membership, points and a waiting online request."""
+    from .routers import care, inventory as inv, loyalty as lo
+    from .routers.billing import PayIn
+    from .security import Ctx
+    ctx = Ctx(db, {"role": "manager", "id": None})
+    b2 = db.insert("branches", {"name": "Uttara branch", "name_bn": "উত্তরা শাখা", "address": "উত্তরা, ঢাকা", "phone": "01700000222"})
+    for n in ("Cat dry food 1.5kg", "Rabies vaccine"):
+        b = db.one("SELECT id FROM stock_batches WHERE product_id=%s AND quantity>=5 ORDER BY id DESC LIMIT 1", [P[n]["id"]])
+        if b:
+            inv.transfer(b["id"], inv.TransferIn(to_branch_id=b2["id"], quantity=5, note="demo"), ctx)
+    s = {n: db.insert("products", {"name": n, "type": "service", "sale_price": p, "base_unit": u}) for n, p, u in [
+        ("Full grooming", 1500, "service"), ("Bath and nail trim", 700, "service"), ("Boarding, small", 600, "night"), ("Boarding, large", 900, "night")]}
+    g = [db.insert("groomers", {"name": n})["id"] for n in ("Shila", "Rubel")]
+    at = datetime.combine(today, datetime.min.time()).replace(hour=11).astimezone()
+    for i, (n, st) in enumerate([("Full grooming", "in_progress"), ("Bath and nail trim", "scheduled"), ("Full grooming", "scheduled")]):
+        j = care.book_grooming(db, care.GroomIn(pet_id=pets[i + 2]["id"], product_id=s[n]["id"], groomer_id=g[i % 2], starts_at=at + timedelta(hours=i), minutes=60))
+        db.update("grooming_jobs", j["id"], {"status": st})
+    k = [db.insert("kennels", {"name": n, "size": z, "species": sp, "product_id": s[p]["id"]})["id"] for n, z, sp, p in [
+        ("C-1", "small", "cat", "Boarding, small"), ("C-2", "small", "cat", "Boarding, small"), ("D-1", "large", "dog", "Boarding, large"), ("D-2", "large", "dog", "Boarding, large")]]
+    cat, dog = (next(p for p in pets if p["species"] == x) for x in ("cat", "dog"))
+    st = care.book_stay(db, care.StayIn(pet_id=cat["id"], kennel_id=k[0], check_in=today - timedelta(days=1), check_out=today + timedelta(days=3), feeding="দিনে ৩ বার ভেজা খাবার", belongings="কম্বল, খেলনা"))
+    db.update("boarding_stays", st["id"], {"status": "checked_in", "checked_in_at": db.val("SELECT now()-interval '1 day'")})
+    db.insert("boarding_logs", {"stay_id": st["id"], "kind": "fed", "note": "সব খেয়েছে"})
+    care.book_stay(db, care.StayIn(pet_id=dog["id"], kennel_id=k[2], check_in=today + timedelta(days=2), check_out=today + timedelta(days=6)))
+    plan = lo.add_plan(lo.PlanIn(name="Healthy Pet Year", price=5000, months=12, service_discount=10, product_discount=5, benefits=[
+        lo.Benefit(product_id=P["Consultation"]["id"], quantity=4), lo.Benefit(product_id=P["Rabies vaccine"]["id"], quantity=1)]), ctx)
+    for k_, v in {"loyalty_earn_taka": "100", "loyalty_point_value": "1"}.items():
+        db.run("UPDATE settings SET value=%s WHERE key=%s", [v, k_])
+    lo.sell(pets[1]["client_id"], lo.SellIn(plan_id=plan["id"], payments=[PayIn(amount=5000, method="cash")]), ctx)
+    db.insert("booking_requests", {"name": "Samira Haque", "phone": "01700000333", "pet_name": "Coffee", "species": "dog", "kind": "checkup", "consent": True, "note": "খেতে চাইছে না",
+                                   "doctor_id": db.val("SELECT min(id) FROM users WHERE role='doctor'"), "starts_at": at + timedelta(days=1, hours=2)})
 
 
 if __name__ == "__main__":

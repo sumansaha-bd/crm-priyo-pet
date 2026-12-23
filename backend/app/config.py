@@ -58,6 +58,21 @@ class Config(BaseSettings):
     sms_field_text: str = "message"
     sms_inbound_token: str = ""
 
+    # online payment; a gateway is offered only when its keys are set
+    sslcz_store_id: str = ""
+    sslcz_store_password: str = ""
+    sslcz_url: str = "https://securepay.sslcommerz.com"  # test: https://sandbox.sslcommerz.com
+    bkash_app_key: str = ""
+    bkash_app_secret: str = ""
+    bkash_username: str = ""
+    bkash_password: str = ""
+    bkash_url: str = "https://tokenized.pay.bka.sh/v1.2.0-beta"  # test: https://tokenized.sandbox.bka.sh/v1.2.0-beta
+    nagad_merchant_id: str = ""
+    nagad_merchant_number: str = ""
+    nagad_public_key: str = ""  # Nagad's gateway key
+    nagad_private_key: str = ""  # the merchant's key
+    nagad_url: str = "https://api.mynagad.com"
+
     backup_dir: str = str(BASE / "backups")
     backup_s3_bucket: str = ""
     backup_keep_days: int = 30

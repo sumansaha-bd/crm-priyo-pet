@@ -140,7 +140,7 @@ def test_clinic_day(serve, database):
 
     assert c.get("/api/cron/daily").status_code == 401
     r = c.get("/api/cron/daily", headers={"authorization": "Bearer " + SECRETS["CRON_SECRET"]})
-    assert r.status_code == 200 and r.json() == {"unsent": True, "reminders": True, "stock": True}
+    assert r.status_code == 200 and r.json() == {"unsent": True, "reminders": True, "stock": True, "payments": True}
 
 
 def test_clock_through_pooler(database):

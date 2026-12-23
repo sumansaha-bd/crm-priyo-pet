@@ -14,7 +14,7 @@ from . import pdf, storage
 from .config import cfg
 from .db import pool, session
 from .errors import fail
-from .routers import admin, auth, billing, clients, clinic, inventory, reports, rx
+from .routers import admin, auth, billing, care, clients, clinic, inventory, loyalty, pay, portal, reports, rx
 from .security import sign
 
 logging.basicConfig(level=logging.INFO)
@@ -31,7 +31,7 @@ async def life(_):
     pool.close()
 
 
-app = FastAPI(title="Priyo Pet & Vet Care CRM API", version="1.0.0", docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json", lifespan=life)
+app = FastAPI(title="Priyo Pet & Vet Care CRM API", version="2.0.0", docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json", lifespan=life)
 
 
 @app.middleware("http")
@@ -69,7 +69,7 @@ async def integrity(_, e):
     return problem(422, "The data is not valid", "তথ্য সঠিক নয়")
 
 
-for m in (auth, clients, clinic, rx, inventory, billing, reports, admin):
+for m in (auth, clients, clinic, rx, inventory, billing, care, loyalty, portal, pay, reports, admin):
     app.include_router(m.r, prefix="/api")
 
 
@@ -99,7 +99,7 @@ def cron_daily(req: Request):
     if not cfg.cron_secret or not hmac.compare_digest(req.headers.get("authorization", "").encode(), f"Bearer {cfg.cron_secret}".encode()):
         fail(401, "Not allowed", "অনুমতি নেই")
     from . import tasks
-    jobs = {"unsent": tasks.sweep, "reminders": tasks.send_reminders, "stock": tasks.email_stock_alerts}
+    jobs = {"unsent": tasks.sweep, "reminders": tasks.send_reminders, "stock": tasks.email_stock_alerts, "payments": tasks.check_payments}
     if cfg.backup_s3_bucket:
         jobs["backup"] = tasks.backup
     done = {}
@@ -129,7 +129,7 @@ def spa(path: str):
     f = (root / path).resolve()
     if path and f.is_file() and f.is_relative_to(root):
         cache = "public, max-age=31536000, immutable" if path.startswith("assets/") else "no-cache"
-        return FileResponse(f, media_type=mimetypes.guess_type(f.name)[0], headers={"Cache-Control": cache})
+        return FileResponse(f, media_type="application/manifest+json" if f.suffix == ".webmanifest" else mimetypes.guess_type(f.name)[0], headers={"Cache-Control": cache})
     if not (root / "index.html").is_file():
         raise HTTPException(404, "Frontend is not built")
     return FileResponse(root / "index.html", headers={"Cache-Control": "no-cache"})

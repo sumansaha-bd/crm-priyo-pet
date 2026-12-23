@@ -12,7 +12,7 @@ from fastapi.responses import PlainTextResponse
 from psycopg.errors import UniqueViolation
 from pydantic import Field
 
-from .. import messaging, storage
+from .. import gateways, messaging, storage
 from ..config import cfg
 from ..db import session
 from ..errors import fail
@@ -103,12 +103,13 @@ class UserIn(In):
     phone: Text = None
     registration_no: Text = None
     commission_rate: Num = Field(Decimal(0), le=100)
+    branch_id: int | None = None
     is_active: bool = True
     password: Text = None
     reset_2fa: bool = False
 
 
-USER_COLS = "id, name, email, role, phone, registration_no, commission_rate, is_active, totp_enabled, created_at"
+USER_COLS = "id, name, email, role, phone, registration_no, commission_rate, branch_id, is_active, totp_enabled, created_at"
 
 
 @r.get("/users", tags=["users"])
@@ -119,6 +120,8 @@ def users(c: Ctx = need("user.manage")):
 @r.post("/users", tags=["users"])
 def add_user(b: UserIn, c: Ctx = need("user.manage")):
     strong(b.password or "")
+    if b.branch_id:
+        c.db.get("branches", b.branch_id)
     try:
         u = c.db.insert("users", {**b.model_dump(exclude={"password", "reset_2fa"}), "password_hash": hash_password(b.password)})
     except UniqueViolation:
@@ -131,6 +134,8 @@ def edit_user(id: int, b: UserIn, c: Ctx = need("user.manage")):
     old = c.db.get("users", id, lock=True)
     if id == c.user["id"] and (b.role != "admin" or not b.is_active):
         fail(409, "You cannot remove your own admin access", "নিজের অ্যাডমিন অ্যাক্সেস সরানো যাবে না")
+    if b.branch_id:
+        c.db.get("branches", b.branch_id)
     d = b.model_dump(exclude={"password", "reset_2fa"})
     if b.password:
         strong(b.password)
@@ -146,6 +151,40 @@ def edit_user(id: int, b: UserIn, c: Ctx = need("user.manage")):
     return {"id": id}
 
 
+# ---------- branches ----------
+class BranchIn(In):
+    name: Req
+    name_bn: Text = None
+    address: Text = None
+    phone: Text = None
+    is_active: bool = True
+
+
+@r.get("/branches", tags=["branches"])
+def branches(c: Ctx = need("branch.manage")):
+    return c.db.all("""SELECT b.*, (SELECT count(*) FROM users u WHERE coalesce(u.branch_id, (SELECT min(id) FROM branches WHERE is_active AND deleted_at IS NULL))=b.id AND u.is_active AND u.deleted_at IS NULL) staff
+                       FROM branches b WHERE deleted_at IS NULL ORDER BY id""")
+
+
+@r.post("/branches", tags=["branches"])
+def add_branch(b: BranchIn, c: Ctx = need("branch.manage")):
+    return c.db.insert("branches", b.model_dump())
+
+
+@r.put("/branches/{id}", tags=["branches"])
+def edit_branch(id: int, b: BranchIn, c: Ctx = need("branch.manage")):
+    c.db.get("branches", id)
+    if not b.is_active:
+        c.db.run("SELECT id FROM branches FOR UPDATE")
+        if not c.db.val("SELECT count(*) FROM branches WHERE is_active AND deleted_at IS NULL AND id<>%s", [id]):
+            fail(409, "At least one branch must stay open", "অন্তত একটি শাখা চালু থাকতে হবে")
+        if c.db.val("SELECT coalesce(sum(quantity),0) FROM stock_batches WHERE branch_id=%s AND deleted_at IS NULL", [id]):
+            fail(409, "Move this branch's stock first", "আগে এই শাখার স্টক অন্য শাখায় সরান")
+        if c.db.val("SELECT count(*) FROM payments WHERE branch_id=%s AND method='cash' AND closing_id IS NULL", [id]):
+            fail(409, "Close this branch's cash first", "আগে এই শাখার ক্যাশ ক্লোজ করুন")
+    return c.db.update("branches", id, b.model_dump())
+
+
 # ---------- settings ----------
 class Tpl(In):
     key: Req
@@ -159,13 +198,16 @@ class SettingsIn(In):
     templates: list[Tpl] = []
 
 
-EDITABLE = {"clinic_name", "clinic_name_bn", "clinic_address", "clinic_phone", "clinic_email", "open_time", "close_time", "slot_minutes", "fallback_order", "manager_email", "expiry_alert_days"}
+EDITABLE = {"clinic_name", "clinic_name_bn", "clinic_address", "clinic_phone", "clinic_email", "open_time", "close_time", "slot_minutes", "fallback_order", "manager_email", "expiry_alert_days",
+            "loyalty_earn_taka", "loyalty_point_value", "portal_enabled"}
 
 
 @r.get("/settings/public", tags=["settings"])
 def public_settings(c: Ctx = need("client.read")):
     s = c.db.settings()
-    return {k: s[k] for k in ("clinic_name", "clinic_name_bn", "open_time", "close_time", "slot_minutes")} | {"today": c.db.val("SELECT current_date")}
+    return {k: s[k] for k in ("clinic_name", "clinic_name_bn", "open_time", "close_time", "slot_minutes")} | {
+        "today": c.db.val("SELECT current_date"), "branch_id": c.branch, "branches": c.db.all("SELECT id, name, name_bn, address, phone FROM branches WHERE is_active AND deleted_at IS NULL ORDER BY id"),
+        "gateways": gateways.available()}
 
 
 @r.get("/settings", tags=["settings"])
@@ -175,7 +217,7 @@ def get_settings(c: Ctx = need("settings.write")):
     return {"values": {k: s.get(k, "") for k in sorted(EDITABLE)}, "logo_url": storage.url(s.get("logo")),
             "templates": c.db.all("SELECT key, body, wa_template, wa_language FROM message_templates ORDER BY id"),
             "integrations": {"dry_run": cfg.messaging_dry_run, "whatsapp": bool(cfg.wa_token and cfg.wa_phone_number_id), "email": bool(cfg.smtp_host), "sms": bool(cfg.sms_url),
-                             "file_storage": "s3" if cfg.s3_bucket else "local", "backup_cloud": bool(cfg.backup_s3_bucket)},
+                             "file_storage": "s3" if cfg.s3_bucket else "local", "backup_cloud": bool(cfg.backup_s3_bucket), "gateways": gateways.available()},
             "backups": [{"name": f.name, "size": f.stat().st_size} for f in files[:10]]}
 
 
@@ -187,6 +229,16 @@ def put_settings(b: SettingsIn, c: Ctx = need("settings.write")):
     for k in ("slot_minutes", "expiry_alert_days"):
         if k in v and not (v[k].isascii() and v[k].isdigit() and 5 <= int(v[k]) <= 365):
             fail(422, f"{k}: enter a number from 5 to 365", "৫ থেকে ৩৬৫ এর মধ্যে সংখ্যা দিন")
+    for k in ("loyalty_earn_taka", "loyalty_point_value"):
+        if k in v:
+            try:
+                ok = 0 <= Decimal(v[k]) <= 100000
+            except ArithmeticError:
+                ok = False
+            if not ok or (k == "loyalty_point_value" and Decimal(v[k]) < Decimal("0.01")):
+                fail(422, "Enter a valid amount for loyalty points", "লয়্যালটি পয়েন্টের সঠিক পরিমাণ দিন")
+    if v.get("portal_enabled", "1") not in ("0", "1"):
+        fail(422, "Unknown setting", "অজানা সেটিং")
     for k in ("open_time", "close_time"):
         try:
             k in v and time.fromisoformat(v[k])

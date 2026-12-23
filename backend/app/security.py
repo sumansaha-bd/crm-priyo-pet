@@ -14,6 +14,7 @@ from .db import DB, session
 from .errors import fail
 
 COOKIE = "priyo_session"
+BRANCH_COOKIE = "priyo_branch"  # a preference, not a permission: checked against the role on every request
 _ph = PasswordHasher()
 DUMMY_HASH = _ph.hash("not-a-real-password")
 
@@ -31,6 +32,10 @@ PERMS = {
     "product.read": ALL,
     "cost.read": {"manager", "admin"},
     "inventory.write": {"manager", "admin"},
+    "care.read": ALL,
+    "care.write": {"reception", "manager", "admin"},
+    "plan.write": {"manager", "admin"},
+    "branch.manage": {"admin"},
     "invoice.read": {"reception", "manager", "admin"},
     "invoice.write": {"reception", "admin"},
     "cash.close": {"reception", "admin"},
@@ -67,6 +72,20 @@ def sign(*parts):
     return hmac.new(cfg.secret_key.encode(), "|".join(map(str, parts)).encode(), hashlib.sha256).hexdigest()
 
 
+def choose_branch(db, u, request):
+    """Staff work in their own branch. Managers and admins may switch; "all" is only for the dashboard and reports."""
+    rows = db.all("SELECT id FROM branches WHERE is_active AND deleted_at IS NULL ORDER BY id")
+    ids = [r["id"] for r in rows]
+    b = u["branch_id"] if u["branch_id"] in ids else ids[0]
+    pick = request.cookies.get(BRANCH_COOKIE, "")
+    if u["role"] in ("manager", "admin"):
+        if pick == "all" and request.url.path.startswith(("/api/dashboard", "/api/reports/")):
+            return None
+        if pick.isascii() and pick.isdigit() and int(pick) in ids:
+            return int(pick)
+    return b
+
+
 def needs_enroll(user):
     return user["role"] == "admin" and cfg.require_admin_2fa and not user["totp_enabled"]
 
@@ -86,6 +105,7 @@ def authenticate(db, request: Request):
 class Ctx:
     db: DB
     user: dict
+    branch: int | None = None
 
     def can(self, perm):
         return can(self.user, perm)
@@ -102,6 +122,8 @@ def need(perm=None):
                 if not can(u, perm):
                     fail(403, "You do not have access to this", "এই কাজের অনুমতি আপনার নেই")
             db.set_user(u["id"])
-            yield Ctx(db, u)
+            branch = choose_branch(db, u, request)
+            db.set_branch(branch)
+            yield Ctx(db, u, branch)
     # scope="function": commit happens before the response is sent
     return Depends(dep, scope="function")
