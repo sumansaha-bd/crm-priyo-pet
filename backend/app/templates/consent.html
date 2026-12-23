@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block right %}<b>সার্জারি সম্মতিপত্র</b><br><small>Surgery consent form</small><br><small>{{now|d}}</small>{% endblock %}
+{% block css %}li{margin-bottom:5pt}.line{border-bottom:.6pt solid #1b2624;display:inline-block;min-width:240pt}{% endblock %}
+{% block main %}{% include "_patient.html" %}
+<p><b>অপারেশন / Procedure:</b> {% if procedure %}{{procedure}}{% else %}<span class="line">&nbsp;</span>{% endif %}</p><p><b>ডাক্তার / Surgeon:</b> ডা. {{v.doctor.name}} (রেজি. {{v.doctor.registration_no or '-'}})</p>
+<ol><li>আমি এই প্রাণীর মালিক বা মালিকের অনুমোদিত প্রতিনিধি, এবং উপরের অপারেশনের জন্য সম্মতি দিচ্ছি।<br><small>I am the owner or authorised agent of this animal and consent to the procedure above.</small></li>
+<li>অপারেশন ও অ্যানেসথেসিয়ার ঝুঁকি, এমনকি মৃত্যুর সম্ভাবনাও, আমাকে বুঝিয়ে বলা হয়েছে।<br><small>The risks of surgery and anaesthesia, including death, have been explained to me.</small></li>
+<li>জরুরি প্রয়োজনে প্রাণীর জীবন রক্ষায় অতিরিক্ত চিকিৎসা দেওয়ার অনুমতি দিচ্ছি।<br><small>In an emergency I permit additional treatment needed to save the animal's life.</small></li>
+<li>প্রাণীর আগের অসুস্থতা, অ্যালার্জি ও চলমান ওষুধের তথ্য আমি সঠিকভাবে জানিয়েছি।<br><small>I have truthfully disclosed prior illness, allergies and current medication.</small></li>
+<li>চিকিৎসার সম্ভাব্য খরচ আমি জেনেছি এবং তা পরিশোধে সম্মত আছি।<br><small>I have been told the estimated cost and agree to pay it.</small></li></ol>
+<div class="foot" style="margin-top:60pt"><div class="sign">{{v.client.name}}<br><small>মালিকের স্বাক্ষর / Owner</small></div><div class="sign">&nbsp;<br><small>সাক্ষী / Witness</small></div></div><div class="foot" style="margin-top:50pt"><div class="sign">ডা. {{v.doctor.name}}<br><small>ডাক্তারের স্বাক্ষর / Doctor</small></div><div>তারিখ / Date: ____________</div></div>{% endblock %}

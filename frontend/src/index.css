@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "@fontsource/noto-sans-bengali/400.css";
+@import "@fontsource/noto-sans-bengali/600.css";
+@import "@fontsource/noto-sans-bengali/700.css";
+@theme {
+  --font-sans: "Noto Sans Bengali", system-ui, "Segoe UI", sans-serif;
+  --color-ink: #1b2624; --color-mute: #56645f; --color-line: #d9e0dd; --color-paper: #f3f6f4;
+  --color-brand: #0f5c4d; --color-brand-dark: #0f4a3f; --color-tint: #e3efeb; --color-gold: #ffc861;
+  --color-danger: #b3261e; --color-danger-tint: #fcebe9; --color-warn: #8a5300; --color-warn-tint: #fdf1da; --color-ok: #0f6b3f; --color-ok-tint: #e2f3e9;
+  --color-s1: #257de0; --color-s2: #f47230;
+}
+html { color-scheme: light }
+body { @apply bg-paper text-ink text-[15px] leading-relaxed font-sans; font-variant-numeric: tabular-nums }
+button { cursor: pointer }
+button:disabled { cursor: not-allowed }
+:focus-visible { outline: 2px solid var(--color-s1); outline-offset: 2px }
+.input { @apply w-full min-h-10 rounded-lg border border-[#a9b7b2] bg-white px-3 py-1.5 text-ink placeholder:text-[#76857f] disabled:bg-paper }
+table.t { @apply w-full text-left }
+table.t th { @apply border-b border-line px-3 py-2 text-[13px] font-semibold text-mute whitespace-nowrap }
+table.t td { @apply border-b border-line/70 px-3 py-2 align-top }
+table.t tr:last-child td { border-bottom: 0 }
+table.t .n { @apply text-right whitespace-nowrap }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }

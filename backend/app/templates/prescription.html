@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block right %}<b>ডা. {{v.doctor.name}}</b><br><small>রেজি. নং / Reg. no: {{v.doctor.registration_no or '-'}}</small><br><small>তারিখ / Date: {{rx.rx_date|d}}</small>{% endblock %}
+{% block main %}{% if newer %}<div class="alert">এই ভার্সনটি বাতিল; নতুন ভার্সন {{newer}} আছে / Superseded by version {{newer}}</div>{% endif %}
+{% include "_patient.html" %}
+{% if v.symptoms %}<p class="pre"><b>লক্ষণ / Symptoms:</b> {{v.symptoms}}</p>{% endif %}{% if v.diagnosis %}<p class="pre"><b>ডায়াগনোসিস / Diagnosis:</b> {{v.diagnosis}}</p>{% endif %}
+<h2 style="font-size:16pt">℞</h2><table><tr><th>#<th>ওষুধ / Medicine<th>ডোজ / Dose<th>দিনে / Per day<th>কত দিন / Days<th>নির্দেশনা / Instructions</tr>
+{% for i in items %}<tr><td>{{loop.index}}<td><b>{{i.medicine_name}}</b>{% if i.generic_name %}<br><small>{{i.generic_name}}</small>{% endif %}<td>{{i.dose}}<td>{{i.times_per_day}}<td>{{i.days or '-'}}<td>{{i.instructions or ''}}</tr>{% endfor %}</table>
+{% if rx.instructions %}<h2>পরামর্শ / Advice</h2><p class="pre">{{rx.instructions}}</p>{% endif %}
+<div class="foot"><div style="display:flex;align-items:center">{{qr}}<small style="margin-left:8pt">প্রেসক্রিপশন #{{rx.id}}, ভার্সন {{rx.version_number}}<br>যাচাই করতে QR স্ক্যান করুন<br>Scan to verify</small></div><div class="sign">ডা. {{v.doctor.name}}<br><small>স্বাক্ষর / Signature</small></div></div>{% endblock %}

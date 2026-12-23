@@ -1,0 +1,18 @@
+argon2-cffi==25.1.0
+boto3==1.45.6
+celery[redis]==5.7.0
+fastapi==0.168.4
+httpx==0.29.0
+Jinja2==3.1.6
+psycopg[binary,pool]==3.3.10
+pydantic==2.14.4
+pydantic-settings==2.16.4
+PyJWT==2.15.1
+PyOTP==2.12.5
+python-multipart==0.0.37
+redis==8.2.1
+segno==1.6.6
+sentry-sdk==3.1.0
+uvicorn[standard]==0.58.0
+weasyprint==70.0
+packaging==26.3  # needed by kombu's redis transport, which does not declare it

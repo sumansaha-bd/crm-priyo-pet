@@ -1,1 +1,113 @@
-# crm-priyo-pet
+# প্রিয় পেট অ্যান্ড ভেট কেয়ার CRM
+
+ভেট ক্লিনিক, ফার্মেসি ও পেট শপের জন্য এক জায়গায় ক্লায়েন্ট, ভিজিট, প্রেসক্রিপশন, বিলিং, ইনভেন্টরি ও রিমাইন্ডার।
+ডেভেলপার গাইডলাইন v2.0-এর প্রথম ধাপ (Phase 1)।
+
+FastAPI · PostgreSQL · Redis/Celery · WeasyPrint · React + Tailwind
+
+## সার্ভারে চালু করা
+
+দরকার: Docker সহ একটি VPS, এবং সার্ভারের IP-তে পয়েন্ট করা একটি ডোমেইন।
+
+```bash
+cp .env.example .env
+```
+
+`.env` ফাইলে `DOMAIN`, `DB_PASSWORD` ও `SECRET_KEY` বসান। তারপর:
+
+```bash
+docker compose up -d --build
+```
+
+প্রথম অ্যাডমিন তৈরি (পাসওয়ার্ড জিজ্ঞেস করবে):
+
+```bash
+docker compose exec api python -m app.seed admin you@example.com "আপনার নাম"
+```
+
+`https://DOMAIN` খুলে লগইন করুন। অ্যাডমিনকে প্রথমেই ২-ধাপ যাচাই চালু করতে হবে। এরপর:
+
+1. **সেটিংস**: ক্লিনিকের নাম, ঠিকানা, ফোন, লোগো, খোলার সময়, ম্যানেজারের ইমেইল।
+2. **ইউজার**: ডাক্তার (রেজিস্ট্রেশন নং ও কমিশন সহ), রিসেপশন ও ম্যানেজার।
+3. **ইনভেন্টরি**: পণ্য, সার্ভিস ও স্টক এন্ট্রি। **টিকা ও কৃমিনাশক → শিডিউল তালিকা**: ডোজের ব্যবধান।
+
+## মেসেজ চালু করা
+
+শুরুতে `MESSAGING_DRY_RUN=true`: মেসেজ লগে জমা হয়, কাউকে যায় না।
+
+1. Meta Business-এ WhatsApp Cloud API নম্বর নিন। `.env`-এ `WA_*` বসান।
+2. Webhook URL: `https://DOMAIN/api/webhooks/whatsapp`। `messages` ফিল্ড সাবস্ক্রাইব করুন (STOP ও ডেলিভারি স্ট্যাটাস এখান দিয়ে আসে)।
+3. **সেটিংস → মেসেজের লেখা** অনুযায়ী টেমপ্লেট বানিয়ে Meta-র অনুমোদন নিন। `{client}`, `{pet}`… যে ক্রমে আসে সেই ক্রমে `{{1}}`, `{{2}}`… হবে।
+4. ইমেইলের `SMTP_*` ও SMS গেটওয়ের `SMS_*` বসান। SMS গেটওয়ে HTTP POST form নেয় ধরে নেওয়া হয়েছে; ফিল্ডের নাম `.env`-এ বদলানো যায়।
+5. `MESSAGING_DRY_RUN=false` করে `docker compose up -d` চালান। আগে নিজের নম্বরে পরীক্ষা করুন।
+
+প্রতিদিন সকাল ৯টায় (ঢাকা) ৭ দিন ও ১ দিন আগের রিমাইন্ডার যায়।
+
+## ব্যাকআপ
+
+প্রতি রাত ২টায় ব্যাকআপ, ৩০ দিন সংরক্ষণ। প্রতি মাসের ১ তারিখে নিজে থেকে রিস্টোর টেস্ট হয়; ব্যর্থ হলে worker লগে (ও Sentry-তে) এরর আসে।
+**`BACKUP_S3_BUCKET` সেট না করলে ব্যাকআপ একই সার্ভারে থাকে**, সার্ভার নষ্ট হলে তা-ও হারাবে। এটি সেট থাকলে ডেটাবেসের সাথে ছবি ও ল্যাব রিপোর্টও প্রতি রাতে `files/` ফোল্ডারে কপি হয়; ফেরত আনতে সেগুলো `/data/files`-এ রাখুন। `S3_BUCKET` দিলে ফাইল সরাসরি ক্লাউডেই থাকে, আলাদা কপি হয় না।
+
+```bash
+docker compose exec api python -m app.backup verify
+```
+
+আসল রিস্টোর (বর্তমান ডেটা মুছে যাবে; আগে `api worker beat` বন্ধ করুন):
+
+```bash
+docker compose run --rm api sh -c 'pg_restore --clean --if-exists --no-owner -d "$DATABASE_URL" /data/backups/FILE.dump'
+```
+
+## পুরোনো ডেটা আনা
+
+কলামের তালিকা `backend/app/import_csv.py`-এর শুরুতে আছে। প্রথমে `--commit` ছাড়া চালালে শুধু ভুল দেখায়, কিছু সেভ হয় না। আনা ক্লায়েন্টদের মেসেজ সম্মতি **বন্ধ** থাকে; সম্মতি চেয়ে নিয়ে চালু করতে হবে।
+
+```bash
+docker compose run --rm -v "$PWD/old.csv:/tmp/old.csv:ro" api python -m app.import_csv /tmp/old.csv
+```
+
+## Development
+
+Needs Python 3.13, Node 22, PostgreSQL 16+, Redis, and Pango (`libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0`). The database user must be a superuser or own the `pg_trgm` and `btree_gist` extensions.
+
+```bash
+cd backend && pip install -r requirements-dev.txt
+export ENV=development REQUIRE_ADMIN_2FA=false TASKS_INLINE=true DATABASE_URL=postgresql://priyo:priyo@localhost:5432/priyo
+python -m app.migrate && python -m app.seed demo && uvicorn app.main:app --reload
+```
+
+```bash
+cd frontend && npm ci && npm run dev
+```
+
+Demo sign-in: `admin`, `manager`, `reception`, `doctor` or `doctor2` `@demo.local`, password `PriyoDemo#2026`. Never load demo data in production.
+
+Tests create and drop their own database (`TEST_DATABASE_URL` sets the server):
+
+```bash
+cd backend && pytest -q
+```
+
+API docs: `/api/docs` on a running server, or `docs/openapi.json`. Schema: `backend/migrations/001_schema.sql`.
+
+### Where things are
+
+| Path | What |
+|---|---|
+| `backend/app/security.py` | The whole role policy (`PERMS`), sessions, signed links |
+| `backend/app/routers/` | One file per module |
+| `backend/app/messaging.py`, `tasks.py` | Consent, fallback, schedule |
+| `backend/app/pdf.py`, `templates/` | Prescription, consent form, invoice, receipt, reports |
+| `backend/tests/test_acceptance.py` | Tests grouped by the acceptance checklist |
+| `frontend/src/pages/` | Screens; `t('English', 'বাংলা')` holds both languages |
+
+### Rules worth knowing
+
+- Audit rows are written by database triggers, so no code path can skip them; update, delete and truncate are refused. A database superuser could still disable triggers, so guard the database password.
+- Double booking is stopped by a row lock on the doctor and again by an exclusion constraint.
+- Stock changes only through `inventory.move()`, which writes the batch and the ledger together. Expired batches are never sold.
+- All revenue, commission and profit figures read the `sales_lines` view. Income is counted on the invoice date; returns count on the day they happen.
+- Commission applies to services only, at the doctor's rate on the invoice date, after discount.
+- Returned value first reduces what the client owes; only the rest is refunded.
+- Managers can see invoices but not create them; doctors cannot see invoices or purchase prices. Change `PERMS` to alter this.
+- The allergy check matches words in the allergy note against brand and generic names. It is an aid; it does not know every drug class.

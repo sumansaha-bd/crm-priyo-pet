@@ -1,0 +1,48 @@
+# docker compose up -d --build     (copy .env.example to .env first)
+x-app: &app
+  build: .
+  image: priyo-pet-crm
+  restart: unless-stopped
+  env_file: .env
+  environment: &env
+    DATABASE_URL: postgresql://priyo:${DB_PASSWORD:?set DB_PASSWORD in .env}@db:5432/priyo
+    REDIS_URL: redis://redis:6379/0
+    BASE_URL: https://${DOMAIN:?set DOMAIN in .env}
+  volumes: [files:/data/files, backups:/data/backups]
+
+services:
+  api:
+    <<: *app
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/health')"]
+      interval: 15s
+      start_period: 30s
+  worker:
+    <<: *app
+    command: celery -A app.tasks worker --loglevel=info --concurrency=2
+    depends_on: { api: { condition: service_healthy } }
+  beat:
+    <<: *app
+    command: celery -A app.tasks beat --loglevel=info --schedule=/tmp/celerybeat
+    depends_on: { api: { condition: service_healthy } }
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment: { POSTGRES_USER: priyo, POSTGRES_PASSWORD: "${DB_PASSWORD}", POSTGRES_DB: priyo }
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "priyo"], interval: 5s }
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes: [redis:/data]
+  caddy:  # HTTPS certificates are obtained and renewed automatically
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { DOMAIN: "${DOMAIN}" }
+    volumes: [./deploy/Caddyfile:/etc/caddy/Caddyfile:ro, caddy:/data]
+    depends_on: [api]
+
+volumes: { db: {}, redis: {}, files: {}, backups: {}, caddy: {} }
