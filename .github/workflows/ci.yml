@@ -27,3 +27,31 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+  docker: # follows the README's server steps on a clean machine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the whole system
+        run: |
+          cp .env.example .env
+          sed -i "s/^DOMAIN=.*/DOMAIN=localhost/; s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 24)/; s/^SECRET_KEY=.*/SECRET_KEY=$(openssl rand -hex 32)/" .env
+          docker compose up -d --build --wait --wait-timeout 180
+      - name: Sign in over HTTPS and print a Bangla prescription
+        run: |
+          docker compose exec -T api python -m app.seed demo
+          docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt ca.crt
+          c() { curl -fsS --cacert ca.crt -b jar -c jar "$@"; }
+          c https://localhost/ | grep -q '<div id="root"'
+          c -H 'Content-Type: application/json' -d '{"email":"doctor@demo.local","password":"PriyoDemo#2026"}' https://localhost/api/auth/login > /dev/null
+          rx=$(docker compose exec -T db psql -U priyo -tAc "SELECT id FROM prescriptions WHERE status = 'final' LIMIT 1")
+          c "https://localhost/api/prescriptions/$rx/pdf" -o rx.pdf
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils > /dev/null
+          pdffonts rx.pdf | tee /dev/stderr | grep -q Bengali
+      - name: Background jobs and backup
+        run: |
+          docker compose exec -T worker celery -A app.tasks inspect ping
+          docker compose exec -T api python -m app.backup create
+          docker compose exec -T api python -m app.backup verify
+          test "$(docker compose ps --status running -q | wc -l)" = 6
+      - if: failure()
+        run: docker compose ps -a; docker compose logs --tail 60
