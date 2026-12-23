@@ -2,7 +2,7 @@ name: CI
 on: [push, pull_request]
 jobs:
   backend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # has the PostgreSQL 16 client, matching the service below
     services:
       db:
         image: postgres:16
