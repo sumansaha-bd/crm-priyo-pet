@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "container",
+  "services": {
+    "crm": { "runtime": "container", "root": ".", "entrypoint": "Dockerfile.vercel" }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": { "service": "crm" } }],
   "regions": ["sin1"],
   "crons": [{ "path": "/api/cron/daily", "schedule": "0 3 * * *" }]
 }
