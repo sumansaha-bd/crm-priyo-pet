@@ -7,17 +7,37 @@ FastAPI · PostgreSQL · Redis/Celery · WeasyPrint · React + Tailwind
 
 ## সার্ভারে চালু করা
 
-দরকার: Docker সহ একটি VPS, এবং সার্ভারের IP-তে পয়েন্ট করা একটি ডোমেইন।
+দরকার: Ubuntu 24.04-এর একটি VPS (কমপক্ষে ২ GB RAM), এবং একটি ডোমেইন যার A রেকর্ড VPS-এর IP-তে পয়েন্ট করা। VPS-এর ফায়ারওয়ালে পোর্ট 22, 80 ও 443 খোলা রাখুন। VPS-এ `ssh root@আপনার-IP` দিয়ে ঢুকে একে একে চালান।
+
+Docker ইনস্টল:
 
 ```bash
-cp .env.example .env
+curl -fsSL https://get.docker.com | sh
 ```
 
-`.env` ফাইলে `DOMAIN`, `DB_PASSWORD` ও `SECRET_KEY` বসান। তারপর:
+কোড আনা ও সেটিংস ফাইল তৈরি (ডেটাবেস পাসওয়ার্ড ও `SECRET_KEY` নিজে থেকে তৈরি হয়; শুধু প্রথমবার চালাবেন):
 
 ```bash
-docker compose up -d --build
+git clone https://github.com/sumansaha-bd/crm-priyo-pet.git && cd crm-priyo-pet
 ```
+
+```bash
+cp -n .env.example .env && chmod 600 .env && sed -i "s/^DB_PASSWORD=$/DB_PASSWORD=$(openssl rand -hex 24)/; s/^SECRET_KEY=$/SECRET_KEY=$(openssl rand -hex 32)/" .env
+```
+
+নিজের ডোমেইন বসান (`crm.yourclinic.com`-এর জায়গায়):
+
+```bash
+sed -i "s/^DOMAIN=.*/DOMAIN=crm.yourclinic.com/" .env
+```
+
+চালু করুন (প্রথমবার কয়েক মিনিট লাগে):
+
+```bash
+docker compose up -d --build --wait
+```
+
+`.env` ফাইলের একটি কপি নিরাপদ জায়গায় রাখুন, GitHub-এ নয়।
 
 প্রথম অ্যাডমিন তৈরি (পাসওয়ার্ড জিজ্ঞেস করবে):
 
@@ -30,6 +50,18 @@ docker compose exec api python -m app.seed admin you@example.com "আপনা�
 1. **সেটিংস**: ক্লিনিকের নাম, ঠিকানা, ফোন, লোগো, খোলার সময়, ম্যানেজারের ইমেইল।
 2. **ইউজার**: ডাক্তার (রেজিস্ট্রেশন নং ও কমিশন সহ), রিসেপশন ও ম্যানেজার।
 3. **ইনভেন্টরি**: পণ্য, সার্ভিস ও স্টক এন্ট্রি। **টিকা ও কৃমিনাশক → শিডিউল তালিকা**: ডোজের ব্যবধান।
+
+কিছু না চললে লগ দেখুন:
+
+```bash
+docker compose ps && docker compose logs --tail 50 api caddy
+```
+
+নতুন ভার্সন বসাতে:
+
+```bash
+git pull && docker compose up -d --build --wait
+```
 
 ## মেসেজ চালু করা
 
