@@ -9,7 +9,7 @@ FastAPI · PostgreSQL · Redis/Celery · WeasyPrint · React + Tailwind
 
 > Vercel-এর ফ্রি **Hobby** প্ল্যান শুধু ব্যক্তিগত/অ-বাণিজ্যিক কাজের জন্য। যাচাইয়ের জন্য চলবে, কিন্তু ক্লিনিকে ব্যবহার করতে **Pro** প্ল্যান লাগবে।
 
-1. Vercel → **Add New → Project** থেকে এই রিপোজিটরি import করুন। **Root Directory** বদলাবেন না (`./` থাকবে)। বাকিটা `vercel.json` ও `Dockerfile.vercel` ঠিক করে দেয়।
+1. Vercel → **Add New → Project** থেকে এই রিপোজিটরি import করুন। **Root Directory** বদলাবেন না (`./` থাকবে)। **Framework Preset** হবে **Services**; অন্য কিছু (যেমন FastAPI) দেখালে Settings → Build and Deployment থেকে বদলে দিন, নইলে সাইটে `FUNCTION_INVOCATION_FAILED` আসে। বাকিটা `vercel.json` ও `Dockerfile.vercel` ঠিক করে দেয়।
 2. প্রজেক্টের **Storage → Create Database → Neon** থেকে ডেটাবেস নিন, Region **Singapore**; তারপর প্রজেক্টে **Connect** করুন (Production)। `DATABASE_URL` নিজে থেকে বসে।
 3. **Settings → Environment Variables**-এ যোগ করুন:
 
